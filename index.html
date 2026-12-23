@@ -144,6 +144,8 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 .seat.hit{color:var(--rose)}
 .turnbar{text-align:center;margin:0 0 4px;font-weight:800;color:#fff;background:var(--rose);border-radius:999px;padding:6px 14px;width:max-content;max-width:100%;margin-inline:auto}
 .turnbar:empty{display:none}
+.net{text-align:center;margin:0 0 8px;font-weight:800;font-size:14px;color:#3a0715;background:var(--gold);border-radius:12px;padding:6px 12px}
+.tl .off{color:var(--soft);font-weight:700;font-size:12px}
 .status{text-align:center;font-size:clamp(20px,5vw,26px);font-family:"Playfair Display",serif;font-style:italic;margin:6px 0 2px;min-height:1.3em}
 .choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .choices button{min-width:120px;font-size:18px}
@@ -160,6 +162,7 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 </style>
 
 <section id="game" class="card hide">
+  <p id="net" class="net hide"></p>
   <p id="turnBar" class="turnbar"></p>
   <div class="table" id="table">
     <div class="ring"></div>
@@ -268,86 +271,171 @@ function act(id,a,v){
     nextTurn(); st.phase='spin'; st.seq++; commit(); return;
   }
 }
-function addPlayer(id,name){
+function addPlayer(id,name,pid){
   const p=st.players.find(p=>p.id===id);
-  if(p){ p.name=name; return }
-  st.players.push({id,name});
+  if(p){ p.name=name; if(pid) p.pid=pid; p.on=true; return }
+  st.players.push({id,name,pid:pid||'',on:true});
 }
-function dropPlayer(id){
-  st.players=st.players.filter(p=>p.id!==id);
-  if(st.players.length<2&&st.phase!=='lobby'){ st.phase='lobby'; st.seq++ }
-  else if(st.phase!=='lobby'&&!st.players.some(p=>p.id===st.turn)){ st.turn=st.players[0].id; if(st.phase!=='over') st.phase='spin'; st.seq++ }
-}
+function setOnline(id,on){ const p=st.players.find(p=>p.id===id); if(p&&p.on!==on){ p.on=on; return true } return false }
 function commit(){
-  if(mode==='host') conns.forEach(c=>{try{if(c.open)c.send({type:'state',st})}catch(e){}});
-  render(st);
+  if(mode==='host') conns.forEach(x=>{try{if(x.c.open)x.c.send({type:'state',st})}catch(e){}});
+  save(); render(st);
 }
 function doAct(a,v){
-  unlockAudio();
-  if(mode==='guest'){ try{hostConn.send({type:'act',a,v})}catch(e){} }
+  unlockAudio(); keepAwake();
+  if(mode==='guest'){ try{ if(hostConn&&hostConn.open) hostConn.send({type:'act',a,v}); else guestConnect() }catch(e){} }
   else act(mode==='local'?(st&&st.target):myId,a,v);
 }
 
+/* ---------- remember the game, so leaving the browser doesn't end it ---------- */
+const KEY='spinforlove-session';
+const uid=(()=>{ let u=''; try{u=localStorage.getItem('spinforlove-uid')||''}catch(e){} if(!u){ u='u'+Math.random().toString(36).slice(2,10); try{localStorage.setItem('spinforlove-uid',u)}catch(e){} } return u })();
+function save(){ try{ if(mode) localStorage.setItem(KEY,JSON.stringify({mode,code,myName,st:mode==='guest'?null:st,t:Date.now()})) }catch(e){} }
+function forget(){ try{localStorage.removeItem(KEY)}catch(e){} }
+let wake=null;
+async function keepAwake(){ try{ if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null}) } }catch(e){} }
+
 /* ---------- online (PeerJS) ---------- */
-let peer=null, conns=new Map(), hostConn=null;
+let peer=null, conns=new Map(), hostConn=null, lastHeard=0, retryT=null, beatT=null;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PFX='spinforlove-';
 function needPeer(){ if(window.Peer) return true; $('homeErr').textContent='The connection library did not load. Check your internet and reload.'; return false }
-function hookPeer(){
-  peer.on('call',call=>{ call.answer(localStream||undefined); hookCall(call) });
-  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}});
+function setNet(t){ $('net').textContent=t; $('net').classList.toggle('hide',!t) }
+function hookPeer(p){
+  p.on('call',call=>{ call.answer(localStream||undefined); hookCall(call) });
+  p.on('disconnected',()=>{ setTimeout(()=>{ try{ if(p===peer&&!p.destroyed&&p.disconnected) p.reconnect() }catch(e){} },500) });
 }
+
+/* host */
 function host(){
-  unlockAudio(); if(!needPeer()) return;
+  unlockAudio(); keepAwake(); if(!needPeer()) return;
   myName=$('hostName').value.trim().slice(0,20)||'High Profile';
   code=Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
+  myId=uid; mode='host'; st=blank([{id:uid,name:myName,pid:PFX+code.toLowerCase(),on:true}]);
   $('homeErr').textContent='Opening a room…';
-  peer=new Peer(PFX+code.toLowerCase());
-  peer.on('open',id=>{ $('homeErr').textContent=''; mode='host'; myId=id; st=blank([{id,name:myName}]); render(st) });
-  peer.on('error',e=>{ if(e.type==='unavailable-id'){peer.destroy();host();return} if(!mode) $('homeErr').textContent='Could not open a room ('+e.type+'). Try again.' });
-  peer.on('connection',c=>{
-    c.on('open',()=>{ conns.set(c.peer,c); try{c.send({type:'state',st})}catch(e){} });
+  hostOpen(true);
+}
+function hostOpen(fresh){
+  clearTimeout(retryT);
+  try{ if(peer) peer.destroy() }catch(e){}
+  const p=peer=new Peer(PFX+code.toLowerCase());
+  p.on('open',()=>{ $('homeErr').textContent=''; setNet(''); save(); render(st) });
+  p.on('error',e=>{
+    if(p!==peer) return;
+    if(e.type==='unavailable-id'){
+      if(fresh&&!st.players.some(x=>x.id!==uid)){ code=Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join(''); st.players[0].pid=PFX+code.toLowerCase(); hostOpen(true) }
+      else { setNet('Reopening your room…'); retryT=setTimeout(()=>hostOpen(false),3000) }
+      return;
+    }
+    if(['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)){ setNet('Reconnecting…'); retryT=setTimeout(()=>hostOpen(false),3000) }
+  });
+  p.on('close',()=>{ if(p===peer&&mode==='host'){ retryT=setTimeout(()=>hostOpen(false),2000) } });
+  p.on('connection',c=>{
+    const entry=()=>conns.get(c.peer)||(conns.set(c.peer,{c,uid:null,seen:Date.now()}),conns.get(c.peer));
+    c.on('open',()=>{ entry(); try{c.send({type:'state',st})}catch(e){} });
     c.on('data',d=>{
-      if(!d||typeof d!=='object'||!st) return;
-      if(d.type==='hello'&&typeof d.name==='string'&&d.name.trim()){ addPlayer(c.peer,d.name.trim().slice(0,20)); commit() }
-      if(d.type==='act'&&typeof d.a==='string') act(c.peer,d.a,d.v);
+      const x=entry(); if(!d||typeof d!=='object'||!st) return;
+      x.seen=Date.now();
+      if(d.type==='hello'&&typeof d.name==='string'&&d.name.trim()&&typeof d.uid==='string'){
+        x.uid=d.uid.slice(0,20);
+        conns.forEach((y,k)=>{ if(k!==c.peer&&y.uid===x.uid){ try{y.c.close()}catch(e){} conns.delete(k) } });
+        if(st.phase==='lobby'||st.players.some(p=>p.id===x.uid)){ addPlayer(x.uid,d.name.trim().slice(0,20),c.peer); commit() }
+        else { try{c.send({type:'full'})}catch(e){} }
+      }
+      if(d.type==='act'&&typeof d.a==='string'&&x.uid) act(x.uid,d.a,d.v);
     });
-    const gone=()=>{ if(!conns.has(c.peer)) return; conns.delete(c.peer); dropPlayer(c.peer); commit() };
+    const gone=()=>{ const x=conns.get(c.peer); if(!x) return; conns.delete(c.peer); if(x.uid&&![...conns.values()].some(y=>y.uid===x.uid)&&setOnline(x.uid,false)) commit() };
     c.on('close',gone); c.on('error',gone);
   });
-  hookPeer();
+  hookPeer(p);
 }
+
+/* guest */
 function join(){
-  unlockAudio(); if(!needPeer()) return;
+  unlockAudio(); keepAwake(); if(!needPeer()) return;
   myName=$('joinName').value.trim().slice(0,20)||'Baby Girl';
   code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==4){ $('homeErr').textContent='Enter the 4-character room code.'; return }
   $('homeErr').textContent='Joining…';
-  peer=new Peer();
-  peer.on('open',id=>{
-    myId=id;
-    hostConn=peer.connect(PFX+code.toLowerCase(),{reliable:true});
-    hostConn.on('open',()=>{ $('homeErr').textContent=''; mode='guest'; hostConn.send({type:'hello',name:myName}); render(null) });
-    hostConn.on('data',d=>{ if(d&&d.type==='state'&&d.st&&typeof d.st==='object'){ st=d.st; render(st) } });
-    hostConn.on('close',()=>{ if(mode==='guest'){ leave(); $('homeErr').textContent='Your love left the room.' } });
-  });
-  peer.on('error',e=>{
-    if(e.type==='peer-unavailable'){ leave(); $('homeErr').textContent='No room with code '+code+'. Check the code.' }
-    else if(!mode) $('homeErr').textContent='Could not connect ('+e.type+'). Try again.';
-  });
-  hookPeer();
+  myId=uid; mode='guest'; st=null; joinedOnce=false;
+  guestConnect();
 }
+let joinedOnce=false, tries=0;
+function guestConnect(){
+  if(mode!=='guest') return;
+  clearTimeout(retryT);
+  try{ if(hostConn) hostConn.close() }catch(e){} hostConn=null;
+  const go=()=>{
+    const c=hostConn=peer.connect(PFX+code.toLowerCase(),{reliable:true});
+    c.on('open',()=>{ if(c!==hostConn) return; tries=0; lastHeard=Date.now(); $('homeErr').textContent=''; setNet(''); c.send({type:'hello',name:myName,uid}); save(); render(st) });
+    c.on('data',d=>{ if(c!==hostConn||!d) return; lastHeard=Date.now();
+      if(d.type==='state'&&d.st&&typeof d.st==='object'){ st=d.st; joinedOnce=true; render(st) }
+      if(d.type==='full'){ leave(); $('homeErr').textContent='That game has already started with other players.' } });
+    c.on('close',()=>{ if(c===hostConn&&mode==='guest') retry() });
+    setTimeout(()=>{ if(c===hostConn&&!c.open&&mode==='guest') retry() },7000);
+  };
+  if(peer&&!peer.destroyed&&peer.open) go();
+  else{
+    try{ if(peer) peer.destroy() }catch(e){}
+    const p=peer=new Peer();
+    p.on('open',()=>{ if(p===peer) go() });
+    p.on('error',e=>{
+      if(p!==peer) return;
+      if(e.type==='peer-unavailable'&&!joinedOnce&&tries>3){ leave(); $('homeErr').textContent='No room with code '+code+'. Check the code.'; return }
+      retry();
+    });
+    hookPeer(p);
+  }
+}
+function retry(){
+  if(mode!=='guest') return;
+  tries++; setNet(joinedOnce?'Reconnecting to your love…':'Looking for the room…');
+  clearTimeout(retryT); retryT=setTimeout(()=>{ if(peer&&(peer.destroyed||peer.disconnected)){ try{peer.destroy()}catch(e){} peer=null } guestConnect() },Math.min(1000*tries,5000));
+}
+
+/* heartbeat: notice a dead connection quickly */
+beatT=setInterval(()=>{
+  if(mode==='guest'&&hostConn&&hostConn.open){ try{hostConn.send({type:'ping'})}catch(e){} if(Date.now()-lastHeard>9000) retry() }
+  if(mode==='host'){
+    conns.forEach((x,k)=>{ try{x.c.send({type:'ping'})}catch(e){} if(Date.now()-x.seen>15000){ try{x.c.close()}catch(e){} conns.delete(k); if(x.uid&&setOnline(x.uid,false)) commit() } });
+    if(peer&&!peer.destroyed&&peer.disconnected){ try{peer.reconnect()}catch(e){} }
+  }
+},3000);
+
+/* coming back to the page */
+function wakeUp(){
+  if(document.visibilityState!=='visible') return;
+  keepAwake();
+  if(mode==='host'){
+    if(!peer||peer.destroyed) hostOpen(false); else if(peer.disconnected){ try{peer.reconnect()}catch(e){ hostOpen(false) } }
+    if(st&&st.phase==='spinning'){ clearTimeout(spinT); st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit() }
+  }
+  if(mode==='guest'&&(!hostConn||!hostConn.open||Date.now()-lastHeard>6000)) guestConnect();
+}
+document.addEventListener('visibilitychange',wakeUp);
+addEventListener('pageshow',wakeUp);
+addEventListener('online',wakeUp);
+
 function local(){
-  unlockAudio();
+  unlockAudio(); keepAwake();
   mode='local'; myId=null;
   st=blank([{id:'p1',name:$('lp1').value.trim().slice(0,20)||'Player 1'},{id:'p2',name:$('lp2').value.trim().slice(0,20)||'Player 2'}]);
-  newGame(); render(st);
+  newGame(); commit();
 }
 function leave(){
-  clearTimeout(spinT); stopCall();
-  conns.forEach(c=>{try{c.close()}catch(e){}}); conns.clear();
+  clearTimeout(spinT); clearTimeout(retryT); stopCall(); forget(); setNet('');
+  conns.forEach(x=>{try{x.c.close()}catch(e){}}); conns.clear();
   try{if(hostConn)hostConn.close()}catch(e){} hostConn=null;
   try{if(peer)peer.destroy()}catch(e){} peer=null;
   mode=null; st=null; myId=null; lastSeq=-1; render(null);
+}
+function resume(){
+  let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){}
+  if(!s||!s.mode||Date.now()-(s.t||0)>12*3600e3) return;
+  code=s.code||''; myName=s.name||s.myName||''; myId=s.mode==='local'?null:uid;
+  if(s.mode==='local'&&s.st){ mode='local'; st=s.st; if(st.phase==='spinning'){ st.text=pick(st.kind); st.phase='prompt' } render(st); return }
+  if(!window.Peer){ return }
+  if(s.mode==='host'&&s.st){ mode='host'; st=s.st; st.players.forEach(p=>{ if(p.id!==uid) p.on=false }); if(st.phase==='spinning'){ st.text=pick(st.kind); st.phase='prompt'; st.seq++ } setNet('Reopening your room…'); render(st); hostOpen(false) }
+  if(s.mode==='guest'){ mode='guest'; st=null; joinedOnce=true; setNet('Reconnecting to your love…'); render(null); guestConnect() }
 }
 
 /* ---------- video / voice call ---------- */
@@ -366,7 +454,7 @@ async function startCall(video){
     if(!localStream){ $('vMsg').textContent='Microphone blocked. Allow it in your browser settings.'; return }
   }
   $('vLocal').srcObject=localStream.getVideoTracks().length?localStream:null;
-  st.players.forEach(p=>{ if(p.id!==myId){ try{ hookCall(peer.call(p.id,localStream)) }catch(e){} } });
+  st.players.forEach(p=>{ if(p.id!==myId&&p.pid){ try{ hookCall(peer.call(p.pid,localStream)) }catch(e){} } });
   muted=false; camOff=false; callUI();
 }
 function stopCall(){
@@ -399,7 +487,7 @@ function render(s){
   const meName=id=>id===myId&&mode!=='local';
   if(s.phase==='lobby'){
     show('lobby'); $('lobCode').textContent=code;
-    $('lobPlayers').replaceChildren(...s.players.map(p=>el('li',meName(p.id)?'me':'',p.name+(meName(p.id)?' (you)':''))));
+    $('lobPlayers').replaceChildren(...s.players.map(p=>el('li',meName(p.id)?'me':'',p.name+(meName(p.id)?' (you)':'')+(p.on===false?' · away':''))));
     $('btnStart').classList.remove('hide'); $('btnStart').disabled=s.players.length<2;
     $('lobMsg').textContent=s.players.length<2?'Waiting for your love to join…':'You\'re both here ♥ Start whenever you\'re ready.';
     return;
@@ -420,7 +508,8 @@ function render(s){
   const btn=(t,cls,f)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; return b};
   $('turnBar').textContent=s.phase==='over'?'':(you?'Your turn':turnName+'\'s turn');
   if(s.phase==='spin'){
-    $('status').textContent=you?'Spin the bottle!':(mode==='local'?turnName+', spin the bottle!':'Waiting for '+turnName+' to spin…');
+    const away=(s.players.find(p=>p.id===s.turn)||{}).on===false;
+    $('status').textContent=you?'Spin the bottle!':(mode==='local'?turnName+', spin the bottle!':(away?turnName+' stepped away — the game will wait ♥':'Waiting for '+turnName+' to spin…'));
     if(mine) C.append(btn('Spin the bottle','',()=>doAct('spin')));
   } else if(s.phase==='spinning'){ $('status').textContent='Truth or dare…?' }
   else if(s.phase==='prompt'){ $('status').textContent=(you?'You got':turnName+' got')+' '+(s.kind==='truth'?'TRUTH':'DARE')+'!' }
@@ -441,7 +530,7 @@ function render(s){
   $('last').textContent=(s.phase==='spin'||s.phase==='over')?s.last:'';
 
   $('heat').replaceChildren(...LEVELS.map(([v,t,sub])=>{const b=el('button',s.level===v?'on':''); b.type='button'; b.append(t, el('small',null,sub)); b.onclick=()=>doAct('level',v); b.disabled=s.phase==='spinning'; return b}));
-  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,p.name+(meName(p.id)?' (you)':'')), el('span',null,'♥ '+(s.hearts[p.id]||0)+' / '+WIN), el('small',null,(s.skips[p.id]||0)+' broken heart'+((s.skips[p.id]||0)===1?'':'s'))); return d}));
+  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,p.name+(meName(p.id)?' (you)':'')+(p.on===false?' · away':'')), el('span',null,'♥ '+(s.hearts[p.id]||0)+' / '+WIN), el('small',null,(s.skips[p.id]||0)+' broken heart'+((s.skips[p.id]||0)===1?'':'s'))); return d}));
 
   if(s.seq!==lastSeq){
     if(s.phase==='spinning'&&lastPhase!=='spinning') spinSound();
@@ -462,6 +551,7 @@ $('btnVoice').onclick=()=>startCall(false);
 $('btnMute').onclick=()=>{ if(!localStream)return; muted=!muted; localStream.getAudioTracks().forEach(t=>t.enabled=!muted); callUI() };
 $('btnCam').onclick=()=>{ if(!localStream)return; camOff=!camOff; localStream.getVideoTracks().forEach(t=>t.enabled=!camOff); callUI() };
 render(null);
+resume();
 }
 </script>
 </body>
