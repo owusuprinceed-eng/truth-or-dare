@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin for Love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b0123f,#3d0617);--card:light-dark(#fff,#55102a);--ink:light-dark(#3a0715,#ffe9ef);--soft:light-dark(#8a4a5c,#f0b8c8);--blush:light-dark(#ffe3ea,#6b1835);--rose:#ff4d79;--gold:#ffd36b;--line:light-dark(#f6cfd9,#7a2443)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:46px;border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;background:var(--rose);color:#fff}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.gold{background:var(--gold);color:#3a0715}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{width:100%;min-height:46px;border-radius:14px;border:2px solid var(--line);padding:10px 12px;background:light-dark(#fff,#3d0617);color:var(--ink)}
+label{font-weight:700;font-size:14px;color:var(--soft);display:block;margin:10px 0 4px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaters i{position:absolute;bottom:-40px;color:#ff86a5;opacity:.35;font-style:normal;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg)}}
+header{position:relative;z-index:1;color:#fff;text-align:center;padding:30px 16px 6px}
+header h1{font-size:clamp(40px,9vw,60px)}
+header p{margin:6px auto 0;max-width:540px;color:#ffd1dd}
+main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 56px}
+.card{background:var(--card);border-radius:24px;padding:22px;margin-top:16px;box-shadow:0 12px 34px rgb(0 0 0/.28)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.opt{border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column}
+.opt h3{font-size:24px}
+.opt p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.opt .sp{flex:1;min-height:12px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+.err{color:var(--rose);font-weight:800;font-size:14px;margin-top:8px}
+.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+</style>
+
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+
+<header>
+  <h1>Spin for Love</h1>
+  <p>Truth or dare for two hearts in different places. Spin the bottle, pick your fate, and play it out on camera.</p>
+</header>
+
+<main>
+
+<section id="home" class="card">
+  <div class="grid">
+    <div class="opt">
+      <h3>Start a date</h3>
+      <p>Get a code for your love.</p>
+      <label for="hostName">Your name</label>
+      <input id="hostName" maxlength="20" value="High Profile">
+      <div class="sp"></div>
+      <button id="btnHost">Create room</button>
+    </div>
+    <div class="opt">
+      <h3>Join your love</h3>
+      <p>Type the code you got.</p>
+      <label for="joinName">Your name</label>
+      <input id="joinName" maxlength="20" value="Baby Girl">
+      <label for="joinCode">Room code</label>
+      <input id="joinCode" maxlength="4" autocomplete="off" placeholder="e.g. K7QM" style="text-transform:uppercase;letter-spacing:.2em">
+      <div class="sp"></div>
+      <button id="btnJoin">Join room</button>
+    </div>
+    <div class="opt">
+      <h3>Same room</h3>
+      <p>Together tonight? One phone.</p>
+      <label for="lp1">Player 1</label>
+      <input id="lp1" maxlength="20" value="High Profile">
+      <label for="lp2">Player 2</label>
+      <input id="lp2" maxlength="20" value="Baby Girl">
+      <div class="sp"></div>
+      <button id="btnLocal">Play here</button>
+    </div>
+  </div>
+  <div id="homeErr" class="err"></div>
+  <p class="note">Truths and dares are made for long distance: things you can do on a video call or send by text. Choose Sweet, Flirty or Spicy. Spicy stays PG-13.</p>
+</section>
+
+<style>
+.call{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
+.vids{position:relative;border-radius:18px;overflow:hidden;background:#1a0309;aspect-ratio:16/10;max-height:46vh}
+.vids video{width:100%;height:100%;object-fit:cover;display:block}
+#vLocal{position:absolute;right:10px;bottom:10px;width:28%;height:auto;aspect-ratio:3/4;border-radius:12px;border:2px solid #fff;transform:scaleX(-1)}
+.vids .ph{position:absolute;inset:0;display:grid;place-items:center;color:#ffb3c6;font-weight:800;text-align:center;padding:16px}
+.cbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cbar p{margin:0;flex:1 1 160px;color:var(--soft);font-weight:700;font-size:14px}
+</style>
+<section id="call" class="card call hide">
+  <div id="vids" class="vids hide">
+    <video id="vRemote" autoplay playsinline></video>
+    <div id="vPh" class="ph">Waiting for your love to turn on their camera…</div>
+    <video id="vLocal" autoplay playsinline muted></video>
+  </div>
+  <div class="cbar">
+    <button id="btnVideo" type="button">Start video call</button>
+    <button id="btnVoice" type="button" class="alt">Voice only</button>
+    <button id="btnMute" type="button" class="alt hide">Mute</button>
+    <button id="btnCam" type="button" class="alt hide">Camera off</button>
+    <p id="vMsg">See each other while you play.</p>
+  </div>
+</section>
+
+<style>
+.code{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(52px,15vw,88px);letter-spacing:.12em;text-align:center;color:var(--rose);line-height:1}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0;padding:0;list-style:none}
+.plist li{border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800}
+.plist li.me{border-color:var(--rose)}
+.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.heat button{background:var(--blush);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:10px 6px;line-height:1.2}
+.heat button small{display:block;font-weight:700;color:var(--soft);font-size:12px}
+.heat button.on{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 22%,var(--card))}
+</style>
+
+<section id="lobby" class="card hide">
+  <p class="center" style="margin:0;color:var(--soft);font-weight:800">Room code</p>
+  <div id="lobCode" class="code"></div>
+  <p class="center note" style="margin-top:6px">Send this code to your love. They open this page, choose "Join your love" and type it.</p>
+  <ul id="lobPlayers" class="plist"></ul>
+  <p id="lobMsg" class="center note"></p>
+  <div class="row"><button id="btnStart">Start spinning</button><button id="btnLeave1" class="alt">Leave</button></div>
+</section>
+
+<style>
+.table{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:6px auto 22px}
+.ring{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,var(--blush) 0 58%,transparent 59%);border:3px dashed var(--line)}
+.bottle{position:absolute;left:50%;top:50%;width:21%;height:62%;margin:-31% 0 0 -10.5%;transition:transform 3.2s cubic-bezier(.15,.75,.2,1);transform-origin:50% 50%}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;text-align:center;max-width:42%}
+.seat .h{width:46px;height:46px;transition:transform .3s}
+.seat.hit .h{transform:scale(1.35)}
+.seat.hit{color:var(--rose)}
+.status{text-align:center;font-size:clamp(20px,5vw,26px);font-family:"Playfair Display",serif;font-style:italic;margin:6px 0 2px;min-height:1.3em}
+.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.choices button{min-width:120px;font-size:18px}
+.prompt{background:var(--blush);border-radius:20px;padding:18px;margin-top:14px;text-align:center}
+.prompt .tag{display:inline-block;background:var(--rose);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
+.prompt .tag.dare{background:var(--gold);color:#3a0715}
+.prompt p{font-size:clamp(19px,4.6vw,24px);font-weight:800;margin:10px 0 0;line-height:1.35}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:16px}
+.tl{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.tl b{display:block}
+.tl span{font-size:22px;font-weight:800;color:var(--rose)}
+.tl small{display:block;color:var(--soft);font-weight:700}
+.last{text-align:center;color:var(--soft);font-weight:700;font-size:14px;margin:8px 0 0;min-height:1.2em}
+</style>
+
+<section id="game" class="card hide">
+  <div class="table" id="table">
+    <div class="ring"></div>
+    <svg id="bottle" class="bottle" viewBox="0 0 60 176" aria-hidden="true">
+      <rect x="23" y="0" width="14" height="10" rx="2" fill="#ffd36b"/>
+      <path d="M24 10h12v34c0 8 18 16 18 36v84c0 7-5 12-12 12H18c-7 0-12-5-12-12V80c0-20 18-28 18-36z" fill="#2e8b6a"/>
+      <path d="M16 86c0-10 6-18 10-22" stroke="#bff0dc" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M30 112c-4-6-14-4-14 4 0 8 14 16 14 16s14-8 14-16c0-8-10-10-14-4z" fill="#ff4d79"/>
+    </svg>
+  </div>
+  <div id="status" class="status"></div>
+  <div id="choices" class="choices"></div>
+  <div id="prompt" class="prompt hide">
+    <span id="pTag" class="tag"></span>
+    <p id="pText"></p>
+    <div id="pBtns" class="choices"></div>
+  </div>
+  <p id="last" class="last"></p>
+  <div class="heat" id="heat"></div>
+  <div id="tally" class="tally"></div>
+  <p class="note">Truth earns 1 heart, a dare earns 2. Skipping costs a broken heart. Anyone can spin; the one the bottle picks chooses truth or dare.</p>
+  <div class="row"><button id="btnLeave2" class="alt">Leave</button></div>
+</section>
+
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* {p} is replaced by the other player's name */
+const TRUTH={
+1:["What was your very first impression of me?","When did you realise you liked me as more than a friend?","What little thing do I do that makes you smile every time?","What's your favourite memory of us so far?","Which song makes you think of me, and why?","If we could teleport anywhere together right now, where would we go?","What nickname would you secretly love me to call you?","What do you miss most about me when we're apart?","Which photo of me is your favourite, and why?","What habit of mine do you find adorable?","What's something you've always wanted to tell me but never have?","Describe our perfect lazy Sunday together.","What's one dream you want us to achieve together?","How would you describe me to someone who has never met me?","What's the first thing you'll do when we finally see each other again?","What's a small thing I did that meant a lot to you?","What's your favourite thing about my voice?","When do you feel most loved by me?","If our love story were a movie, what would it be called?","What did you think the first time you heard me laugh?","What's one thing about us that you're proud of?","What's the best gift I could ever give you?","What's something you want to learn about me that you don't know yet?","What do you do when you miss me at night?","Which day with me would you live again if you could?","What made you sure about us?","What's a tradition you'd love us to start?","What's the sweetest dream you've had about our future?","What's one thing I taught you without knowing it?","What three words describe us as a couple?"],
+2:["What's the most attractive thing about me that isn't how I look?","Which part of my face do you look at first on video calls?","Which outfit of mine do you like the most?","Have you re-read our old chats just to smile? Which one?","What's the most romantic thing you've imagined us doing?","What's the cheesiest pickup line you'd actually fall for from me?","Have you ever been jealous over me? Tell the story.","Which compliment from me do you still think about?","What do you think I look best wearing?","What do I do that makes you blush?","If you could kiss me anywhere in the world, where would it be?","Have you ever dreamt about me? What happened?","What would you do if I surprised you at your door tonight?","What's the longest you've stared at a picture of me?","What's my most underrated feature?","What's the most flirty text you almost sent me but didn't?","What would you wear on our next date to make my jaw drop?","What's one thing about me you find irresistible?","What's your favourite way I say your name?","What romantic thing do you want me to do more often?","Forehead kisses, cheek kisses or hand kisses? Why?","What's the most \"I'm falling for you\" moment you've had?","What was the moment you first wanted to kiss me?","Which of my smiles is your favourite: shy, cheeky or full laugh?","What's the most romantic voice note I could send you?","If I could hold your hand right now, where would we be walking?","What's one thing I do on calls that you secretly love?","What's a flirty secret you've kept from me?","Rate my flirting skills out of 10, honestly.","What would our first slow dance song be?"],
+3:["What's one thing I do on camera that you find really attractive?","Describe your perfect romantic night with me from start to finish (keep it PG-13).","What's the boldest thing you've wanted to say to me but held back?","Which of my photos have you saved and secretly look at?","What's the most attractive thing I've ever worn on camera?","If we were together right now, what's the first thing you'd do?","Which of my looks drives you the craziest?","What instantly puts you in a romantic mood?","What's the most daring thing you'd do to see me tonight?","Tell me something about me that gives you butterflies just thinking about it.","Which are you most impatient for when we meet: the hug, the first kiss or the goodbye kiss?","What's one move I could make that would make you weak in the knees?","What's the most attractive sound I make?","What would you want me to wear on our next video date?","If you could steal one piece of my clothing to keep, what would it be?","How long would our first kiss be when we meet again, in seconds?","Be honest: have you ever lost track of a call just looking at me?","What flirty text would you love me to send you randomly during the day?","What is it about the way I look at you that gets you?","Describe the hug you'll give me at the airport.","Where do you want our first kiss after being apart to happen?","What's one thing I said that made your heart race?","What was your secret crush moment on me before we were together?","What's the most romantic thing you've wanted to whisper in my ear?","What's one thing I could say right now that would make you melt?","Describe how you'd want me to greet you on our first day back together.","What's the most attractive thing I do without even trying?","Which feature of mine do you think about when you can't sleep?","If you had one minute alone with me right now, how would you spend it (PG-13)?","What's your favourite way for me to show you I want you close?"]
+};
+const DARE={
+1:["Send {p} a selfie right now, no filters.","Sing the chorus of a love song for {p}.","Look into the camera and tell {p} three things you love about them.","Send {p} a voice note saying goodnight in your sweetest voice.","Draw a heart on your hand and show it to {p}.","Do your best impression of {p}.","Show {p} something in your room that reminds you of them.","Say \"I love you\" in three different languages.","Set a photo of you two as your wallpaper for the rest of the day.","Hug your pillow for 10 seconds and pretend it's {p}.","Tell {p} a cute joke. If they don't smile, try again.","Make up a four-line poem about {p}.","Send {p} a song that reminds you of you two.","Show {p} your best \"missing you\" face.","Give {p} a new cute nickname and use it for the rest of the game.","Describe your future home together in 30 seconds.","Read out the first message you ever sent {p}.","Dance to 15 seconds of any song for {p}.","Plan your next date in under one minute.","Blow {p} a kiss through the camera.","Make a heart with your hands and hold it up for 10 seconds.","Text {p} a sweet message to read tomorrow morning.","Do 10 jumping jacks, saying \"I miss you\" on each one.","Show {p} your favourite photo of the two of you and say why.","Talk like a romantic movie narrator about how you met, for 30 seconds."],
+2:["Give {p} your best flirty wink.","Say {p}'s name in the most charming voice you can.","Use a cheesy pickup line on {p}, and mean it.","Compliment {p} until they blush.","Kiss the camera.","Send {p} your favourite photo of yourself.","Slow dance with your pillow like it's {p}.","Describe exactly how you'd greet {p} if they walked in right now.","Whisper something sweet into the microphone.","Rename {p} in your contacts to something flirty and show them.","Do a runway walk across your room for {p}.","Hold eye contact with {p} through the camera for 20 seconds without laughing.","Write \"{p}'s\" on your hand and show it.","Serenade {p} with a made-up song about how cute they are.","Send {p} a voice note of your laugh.","Describe the romantic dinner you'd order for the two of you.","Describe {p}'s smile without using the words \"nice\" or \"beautiful\".","Put on your nicest outfit for the next round.","Strike your best pose for the camera.","Act out how you'd propose to {p} (no pressure).","Text {p} three emojis that sum up how you feel about them right now.","Tell {p} the moment you knew they were trouble, in a good way.","Recreate your favourite photo of {p}, playing both parts.","Do your best smooth \"hey, beautiful\" for {p}.","Give {p} a 20-second compliment speech like you're giving an award."],
+3:["Give {p} your most charming look into the camera for 10 seconds.","Bite your lip and say {p}'s name slowly.","Whisper the most romantic thing you can think of in your deepest voice.","Show {p} the outfit you'd wear to impress them on your next date.","Do your most dramatic slow-motion hair flip.","Give the screen three kisses: forehead, cheek, then lips.","Describe how you'll kiss {p} when you meet, in exactly three words.","Send {p} a flirty selfie (keep it classy).","Pretend to fix {p}'s collar through the camera and tell them they look good.","Dance to a romantic song for 30 seconds, as smoothly as you can.","Write a flirty text and let {p} read it out loud.","Describe what you're wearing right now like a fashion-show host.","Say \"come here\" in your most irresistible voice.","Give a 20-second date-night welcome speech, as if {p} just walked in.","Describe what you'd do if {p} were sitting right next to you (PG-13).","Lip-sync a romantic song straight to {p}.","Spray your perfume or cologne and describe the scent like an advert.","Rate {p}'s look right now out of 10, with a flirty reason.","Press your palm to the camera so your hands \"touch\" and say something sweet.","Send {p} a voice note they can only play right before sleep.","Describe your dream evening when you're finally in the same city.","Walk toward the camera in slow motion like a movie scene.","Choose your \"first dance\" song and play 20 seconds of it.","Set a flirty dare for {p} to do in the next round.","Hold the camera close and tell {p} what you'd whisper if they were here."]
+};
+const LEVELS=[[1,'Sweet','cute & cosy'],[2,'Flirty','a little bold'],[3,'Spicy','PG-13 heat']];
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e}
+
+/* floating hearts */
+{const f=$('floaters'); for(let i=0;i<16;i++){const h=el('i',null,'♥'); h.style.left=(Math.random()*100)+'%'; h.style.fontSize=(14+Math.random()*26)+'px'; h.style.animationDuration=(9+Math.random()*12)+'s'; h.style.animationDelay=(-Math.random()*20)+'s'; f.append(h)}}
+
+/* sounds */
+let ac=null;
+function unlockAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(fs,dur,type){if(!ac)return;const out=ac.createGain();out.gain.value=.07;out.connect(ac.destination);fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),st=ac.currentTime+.03+i*dur;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(1,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+dur*1.8);o.connect(g);g.connect(out);o.start(st);o.stop(st+dur*1.9)})}
+function spinSound(){if(!ac)return;for(let i=0;i<18;i++){const t=i*i*0.011;setTimeout(()=>tone([900],.03,'triangle'),t*1000)}}
+const sweet=()=>tone([523,659,784,1047],.13), sad=()=>tone([392,330],.22,'triangle');
+
+/* ---------- game engine (host or one phone) ---------- */
+let mode=null, myId=null, myName='', code='', st=null, spinT=null;
+const blank=players=>({phase:'lobby',players,level:2,angle:0,target:null,kind:null,text:'',seq:0,hearts:{},skips:{},used:{t:[],d:[]},last:''});
+const isEngine=()=>mode==='host'||mode==='local';
+const pname=(s,id)=>(s.players.find(p=>p.id===id)||{}).name||'Someone';
+const partner=(s,id)=>{const o=s.players.filter(p=>p.id!==id);return o.length===1?o[0].name:'your love'};
+
+function pick(kind){
+  const bank=(kind==='truth'?TRUTH:DARE)[st.level], key=kind==='truth'?'t':'d';
+  let used=st.used[key].filter(x=>x[0]===st.level).map(x=>x[1]);
+  let pool=bank.map((_,i)=>i).filter(i=>!used.includes(i));
+  if(!pool.length){ st.used[key]=st.used[key].filter(x=>x[0]!==st.level); pool=bank.map((_,i)=>i) }
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  st.used[key].push([st.level,i]);
+  return bank[i].replace(/\{p\}/g,partner(st,st.target));
+}
+function act(id,a,v){
+  if(!st) return;
+  const n=st.players.length;
+  if(a==='level'&&[1,2,3].includes(v)&&st.phase!=='spinning'){ st.level=v; commit(); return }
+  if(a==='start'&&st.phase==='lobby'&&n>=2){ st.phase='spin'; st.seq++; commit(); return }
+  if(a==='spin'&&st.phase==='spin'&&n>=2){
+    const idx=Math.floor(Math.random()*n), slot=360*idx/n, base=st.angle-(((st.angle%360)+360)%360);
+    st.angle=base+360*5+slot+(Math.random()*16-8);
+    st.target=st.players[idx].id; st.phase='spinning'; st.kind=null; st.text=''; st.seq++; commit();
+    clearTimeout(spinT); const s=st.seq; spinT=setTimeout(()=>{ if(st&&st.seq===s){ st.phase='choose'; st.seq++; commit() } },3400);
+    return;
+  }
+  const isT=mode==='local'||id===st.target;
+  if(['truth','dare','random'].includes(a)&&st.phase==='choose'&&isT){
+    st.kind=a==='random'?(Math.random()<.5?'truth':'dare'):a;
+    st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit(); return;
+  }
+  if(a==='done'&&st.phase==='prompt'){
+    const pts=st.kind==='dare'?2:1; st.hearts[st.target]=(st.hearts[st.target]||0)+pts;
+    st.last=pname(st,st.target)+' did the '+st.kind+' and earned '+pts+' heart'+(pts>1?'s':'')+'.';
+    st.phase='spin'; st.seq++; commit(); return;
+  }
+  if(a==='skip'&&st.phase==='prompt'&&isT){
+    st.skips[st.target]=(st.skips[st.target]||0)+1;
+    st.last=pname(st,st.target)+' chickened out of a '+st.kind+'. One broken heart!';
+    st.phase='spin'; st.seq++; commit(); return;
+  }
+}
+function addPlayer(id,name){
+  const p=st.players.find(p=>p.id===id);
+  if(p){ p.name=name; return }
+  st.players.push({id,name});
+}
+function dropPlayer(id){
+  st.players=st.players.filter(p=>p.id!==id);
+  if(st.players.length<2&&st.phase!=='lobby'){ st.phase='lobby'; st.seq++ }
+  else if(st.target===id&&st.phase!=='lobby'){ st.phase='spin'; st.seq++ }
+}
+function commit(){
+  if(mode==='host') conns.forEach(c=>{try{if(c.open)c.send({type:'state',st})}catch(e){}});
+  render(st);
+}
+function doAct(a,v){
+  unlockAudio();
+  if(mode==='guest'){ try{hostConn.send({type:'act',a,v})}catch(e){} }
+  else act(mode==='local'?(st&&st.target):myId,a,v);
+}
+
+/* ---------- online (PeerJS) ---------- */
+let peer=null, conns=new Map(), hostConn=null;
+const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PFX='spinforlove-';
+function needPeer(){ if(window.Peer) return true; $('homeErr').textContent='The connection library did not load. Check your internet and reload.'; return false }
+function hookPeer(){
+  peer.on('call',call=>{ call.answer(localStream||undefined); hookCall(call) });
+  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}});
+}
+function host(){
+  unlockAudio(); if(!needPeer()) return;
+  myName=$('hostName').value.trim().slice(0,20)||'High Profile';
+  code=Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
+  $('homeErr').textContent='Opening a room…';
+  peer=new Peer(PFX+code.toLowerCase());
+  peer.on('open',id=>{ $('homeErr').textContent=''; mode='host'; myId=id; st=blank([{id,name:myName}]); render(st) });
+  peer.on('error',e=>{ if(e.type==='unavailable-id'){peer.destroy();host();return} if(!mode) $('homeErr').textContent='Could not open a room ('+e.type+'). Try again.' });
+  peer.on('connection',c=>{
+    c.on('open',()=>{ conns.set(c.peer,c); try{c.send({type:'state',st})}catch(e){} });
+    c.on('data',d=>{
+      if(!d||typeof d!=='object'||!st) return;
+      if(d.type==='hello'&&typeof d.name==='string'&&d.name.trim()){ addPlayer(c.peer,d.name.trim().slice(0,20)); commit() }
+      if(d.type==='act'&&typeof d.a==='string') act(c.peer,d.a,d.v);
+    });
+    const gone=()=>{ if(!conns.has(c.peer)) return; conns.delete(c.peer); dropPlayer(c.peer); commit() };
+    c.on('close',gone); c.on('error',gone);
+  });
+  hookPeer();
+}
+function join(){
+  unlockAudio(); if(!needPeer()) return;
+  myName=$('joinName').value.trim().slice(0,20)||'Baby Girl';
+  code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==4){ $('homeErr').textContent='Enter the 4-character room code.'; return }
+  $('homeErr').textContent='Joining…';
+  peer=new Peer();
+  peer.on('open',id=>{
+    myId=id;
+    hostConn=peer.connect(PFX+code.toLowerCase(),{reliable:true});
+    hostConn.on('open',()=>{ $('homeErr').textContent=''; mode='guest'; hostConn.send({type:'hello',name:myName}); render(null) });
+    hostConn.on('data',d=>{ if(d&&d.type==='state'&&d.st&&typeof d.st==='object'){ st=d.st; render(st) } });
+    hostConn.on('close',()=>{ if(mode==='guest'){ leave(); $('homeErr').textContent='Your love left the room.' } });
+  });
+  peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){ leave(); $('homeErr').textContent='No room with code '+code+'. Check the code.' }
+    else if(!mode) $('homeErr').textContent='Could not connect ('+e.type+'). Try again.';
+  });
+  hookPeer();
+}
+function local(){
+  unlockAudio();
+  mode='local'; myId=null;
+  st=blank([{id:'p1',name:$('lp1').value.trim().slice(0,20)||'Player 1'},{id:'p2',name:$('lp2').value.trim().slice(0,20)||'Player 2'}]);
+  st.phase='spin'; render(st);
+}
+function leave(){
+  clearTimeout(spinT); stopCall();
+  conns.forEach(c=>{try{c.close()}catch(e){}}); conns.clear();
+  try{if(hostConn)hostConn.close()}catch(e){} hostConn=null;
+  try{if(peer)peer.destroy()}catch(e){} peer=null;
+  mode=null; st=null; myId=null; lastSeq=-1; render(null);
+}
+
+/* ---------- video / voice call ---------- */
+let localStream=null, muted=false, camOff=false, remoteStream=null;
+function hookCall(call){
+  call.on('stream',s=>{ remoteStream=s; const v=$('vRemote'); v.srcObject=s; v.play().catch(()=>{}); callUI() });
+  call.on('close',()=>{ remoteStream=null; $('vRemote').srcObject=null; callUI() });
+}
+async function startCall(video){
+  if(!peer||!st) return;
+  unlockAudio();
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  try{ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user'}:false}) }
+  catch(e){
+    if(video){ try{ localStream=await navigator.mediaDevices.getUserMedia({audio:true}); $('vMsg').textContent='Camera blocked, using voice only.' }catch(e2){ localStream=null } }
+    if(!localStream){ $('vMsg').textContent='Microphone blocked. Allow it in your browser settings.'; return }
+  }
+  $('vLocal').srcObject=localStream.getVideoTracks().length?localStream:null;
+  st.players.forEach(p=>{ if(p.id!==myId){ try{ hookCall(peer.call(p.id,localStream)) }catch(e){} } });
+  muted=false; camOff=false; callUI();
+}
+function stopCall(){
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null }
+  remoteStream=null; $('vRemote').srcObject=null; $('vLocal').srcObject=null; callUI();
+}
+function callUI(){
+  const on=!!localStream, hasVid=on&&localStream.getVideoTracks().length>0;
+  const remoteVid=!!(remoteStream&&remoteStream.getVideoTracks().length);
+  $('vids').classList.toggle('hide',!(hasVid||remoteVid));
+  $('vPh').classList.toggle('hide',remoteVid);
+  $('vLocal').classList.toggle('hide',!hasVid);
+  $('btnVideo').textContent=on?'End call':'Start video call';
+  $('btnVoice').classList.toggle('hide',on);
+  $('btnMute').classList.toggle('hide',!on); $('btnMute').textContent=muted?'Unmute':'Mute';
+  $('btnCam').classList.toggle('hide',!hasVid); $('btnCam').textContent=camOff?'Camera on':'Camera off';
+  $('vMsg').textContent=on?(remoteStream?'You\'re connected ♥':'Calling… your love needs to tap a call button too.'):(remoteStream?'Your love is calling — tap to answer back.':'See each other while you play.');
+}
+
+/* ---------- rendering ---------- */
+let lastSeq=-1, lastPhase='';
+const show=id=>['home','lobby','game'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+const heartSvg=c=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 32 30');s.setAttribute('class','h');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M16 29S1 19.5 1 9.5C1 4.5 5 1 9.2 1c3 0 5.4 1.7 6.8 4 1.4-2.3 3.8-4 6.8-4C27 1 31 4.5 31 9.5 31 19.5 16 29 16 29z');p.setAttribute('fill',c);s.append(p);return s};
+
+function render(s){
+  $('call').classList.toggle('hide',!(mode==='host'||mode==='guest'));
+  if(!mode){ show('home'); return }
+  if(mode==='guest'&&!s){ show('lobby'); $('lobCode').textContent=code; $('lobPlayers').replaceChildren(); $('lobMsg').textContent='Connecting to your love…'; $('btnStart').classList.add('hide'); return }
+  if(!s||!Array.isArray(s.players)) return;
+  const meName=id=>id===myId&&mode!=='local';
+  if(s.phase==='lobby'){
+    show('lobby'); $('lobCode').textContent=code;
+    $('lobPlayers').replaceChildren(...s.players.map(p=>el('li',meName(p.id)?'me':'',p.name+(meName(p.id)?' (you)':''))));
+    $('btnStart').classList.remove('hide'); $('btnStart').disabled=s.players.length<2;
+    $('lobMsg').textContent=s.players.length<2?'Waiting for your love to join…':'You\'re both here ♥ Start whenever you\'re ready.';
+    return;
+  }
+  show('game');
+  const n=s.players.length, T=$('table');
+  T.querySelectorAll('.seat').forEach(e=>e.remove());
+  s.players.forEach((p,i)=>{
+    const a=(360*i/n-90)*Math.PI/180, d=el('div','seat'+((s.phase!=='spinning'&&s.phase!=='spin'&&p.id===s.target)?' hit':''));
+    d.style.left=(50+44*Math.cos(a))+'%'; d.style.top=(50+44*Math.sin(a))+'%';
+    d.append(heartSvg(i%2?'#ffd36b':'#ff4d79'), el('span',null,p.name+(meName(p.id)?' (you)':'')));
+    T.append(d);
+  });
+  $('bottle').style.transform='rotate('+s.angle+'deg)';
+
+  const tgt=pname(s,s.target), mine=mode==='local'||s.target===myId;
+  const C=$('choices'); C.replaceChildren();
+  const btn=(t,cls,f)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; return b};
+  if(s.phase==='spin'){ $('status').textContent='Who will the bottle choose?'; C.append(btn('Spin the bottle','',()=>doAct('spin'))) }
+  else if(s.phase==='spinning'){ $('status').textContent='Spinning…' }
+  else if(s.phase==='choose'){
+    $('status').textContent=(mine&&mode!=='local'?'It\'s you':tgt)+'! Truth or dare?';
+    if(mine){ C.append(btn('Truth','',()=>doAct('truth')), btn('Dare','gold',()=>doAct('dare')), btn('Surprise me','alt',()=>doAct('random'))) }
+    else C.append(el('span','note',tgt+' is choosing…'));
+  } else if(s.phase==='prompt'){ $('status').textContent=(mine&&mode!=='local'?'Your':tgt+'\'s')+' '+s.kind }
+
+  const P=$('prompt');
+  if(s.phase==='prompt'){
+    P.classList.remove('hide');
+    $('pTag').textContent=s.kind==='truth'?'Truth':'Dare'; $('pTag').className='tag'+(s.kind==='dare'?' dare':'');
+    $('pText').textContent=s.text;
+    const B=$('pBtns'); B.replaceChildren(btn(mine&&mode!=='local'?'I did it ♥':'Done ♥','',()=>doAct('done')));
+    if(mine) B.append(btn('Skip it','alt',()=>doAct('skip')));
+  } else P.classList.add('hide');
+  $('last').textContent=s.phase==='spin'?s.last:'';
+
+  $('heat').replaceChildren(...LEVELS.map(([v,t,sub])=>{const b=el('button',s.level===v?'on':''); b.type='button'; b.append(t, el('small',null,sub)); b.onclick=()=>doAct('level',v); b.disabled=s.phase==='spinning'; return b}));
+  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,p.name+(meName(p.id)?' (you)':'')), el('span',null,'♥ '+(s.hearts[p.id]||0)), el('small',null,(s.skips[p.id]||0)+' broken heart'+((s.skips[p.id]||0)===1?'':'s'))); return d}));
+
+  if(s.seq!==lastSeq){
+    if(s.phase==='spinning'&&lastPhase!=='spinning') spinSound();
+    if(s.phase==='choose'&&lastPhase==='spinning') sweet();
+    if(s.phase==='spin'&&lastPhase==='prompt') (/chickened/.test(s.last)?sad:sweet)();
+    lastSeq=s.seq; lastPhase=s.phase;
+  }
+}
+
+/* ---------- events ---------- */
+$('btnHost').onclick=host; $('btnJoin').onclick=join; $('btnLocal').onclick=local;
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+$('btnStart').onclick=()=>doAct('start');
+$('btnLeave1').onclick=leave; $('btnLeave2').onclick=leave;
+$('btnVideo').onclick=()=>{ localStream?stopCall():startCall(true) };
+$('btnVoice').onclick=()=>startCall(false);
+$('btnMute').onclick=()=>{ if(!localStream)return; muted=!muted; localStream.getAudioTracks().forEach(t=>t.enabled=!muted); callUI() };
+$('btnCam').onclick=()=>{ if(!localStream)return; camOff=!camOff; localStream.getVideoTracks().forEach(t=>t.enabled=!camOff); callUI() };
+render(null);
+}
+</script>
+</body>
+</html>
