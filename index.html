@@ -94,6 +94,7 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 .call{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
 .vids{position:relative;border-radius:18px;overflow:hidden;background:#1a0309;aspect-ratio:16/10;max-height:46vh}
 .vids video{width:100%;height:100%;object-fit:cover;display:block}
+.tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 6px 20px rgb(0 0 0/.4)}
 #vLocal{position:absolute;right:10px;bottom:10px;width:28%;height:auto;aspect-ratio:3/4;border-radius:12px;border:2px solid #fff;transform:scaleX(-1)}
 .vids .ph{position:absolute;inset:0;display:grid;place-items:center;color:#ffb3c6;font-weight:800;text-align:center;padding:16px}
 .cbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -101,7 +102,9 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 </style>
 <section id="call" class="card call hide">
   <div id="vids" class="vids hide">
-    <video id="vRemote" autoplay playsinline></video>
+    <video id="vRemote" autoplay playsinline muted></video>
+    <audio id="aRemote" autoplay playsinline></audio>
+    <button id="btnTap" type="button" class="tap hide">Tap to see &amp; hear your love ♥</button>
     <div id="vPh" class="ph">Waiting for your love to turn on their camera…</div>
     <video id="vLocal" autoplay playsinline muted></video>
   </div>
@@ -338,7 +341,7 @@ function hostOpen(fresh){
       if(d.type==='hello'&&typeof d.name==='string'&&d.name.trim()&&typeof d.uid==='string'){
         x.uid=d.uid.slice(0,20);
         conns.forEach((y,k)=>{ if(k!==c.peer&&y.uid===x.uid){ try{y.c.close()}catch(e){} conns.delete(k) } });
-        if(st.phase==='lobby'||st.players.some(p=>p.id===x.uid)){ addPlayer(x.uid,d.name.trim().slice(0,20),c.peer); commit() }
+        if(st.phase==='lobby'||st.players.some(p=>p.id===x.uid)){ addPlayer(x.uid,d.name.trim().slice(0,20),c.peer); commit(); if(localStream&&!d.cam) setTimeout(()=>{ try{ hookCall(peer.call(c.peer,localStream)) }catch(e){} },800) }
         else { try{c.send({type:'full'})}catch(e){} }
       }
       if(d.type==='act'&&typeof d.a==='string'&&x.uid) act(x.uid,d.a,d.v);
@@ -366,7 +369,7 @@ function guestConnect(){
   try{ if(hostConn) hostConn.close() }catch(e){} hostConn=null;
   const go=()=>{
     const c=hostConn=peer.connect(PFX+code.toLowerCase(),{reliable:true});
-    c.on('open',()=>{ if(c!==hostConn) return; tries=0; lastHeard=Date.now(); $('homeErr').textContent=''; setNet(''); c.send({type:'hello',name:myName,uid}); save(); render(st) });
+    c.on('open',()=>{ if(c!==hostConn) return; tries=0; lastHeard=Date.now(); $('homeErr').textContent=''; setNet(''); c.send({type:'hello',name:myName,uid,cam:!!localStream}); save(); render(st); if(localStream) setTimeout(ringPartners,1200) });
     c.on('data',d=>{ if(c!==hostConn||!d) return; lastHeard=Date.now();
       if(d.type==='state'&&d.st&&typeof d.st==='object'){ st=d.st; joinedOnce=true; render(st) }
       if(d.type==='full'){ leave(); $('homeErr').textContent='That game has already started with other players.' } });
@@ -410,6 +413,7 @@ function wakeUp(){
     if(st&&st.phase==='spinning'){ clearTimeout(spinT); st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit() }
   }
   if(mode==='guest'&&(!hostConn||!hostConn.open||Date.now()-lastHeard>6000)) guestConnect();
+  if(mode==='host') setTimeout(healCall,2500); else if(mode==='guest') setTimeout(healCall,4000);
 }
 document.addEventListener('visibilitychange',wakeUp);
 addEventListener('pageshow',wakeUp);
@@ -439,27 +443,60 @@ function resume(){
 }
 
 /* ---------- video / voice call ---------- */
-let localStream=null, muted=false, camOff=false, remoteStream=null;
+let localStream=null, muted=false, camOff=false, remoteStream=null, wantVideo=true;
+const calls=new Map();
+function playRemote(){
+  const v=$('vRemote'), a=$('aRemote'); let blocked=false;
+  const tryPlay=el=>el.play().catch(()=>{ blocked=true; $('btnTap').classList.remove('hide') });
+  Promise.all([tryPlay(v),tryPlay(a)]).then(()=>{ if(!blocked) $('btnTap').classList.add('hide') });
+}
+function attachRemote(s){
+  remoteStream=s;
+  const v=$('vRemote'), a=$('aRemote');
+  v.muted=true; v.srcObject=s; a.srcObject=s;
+  s.getTracks().forEach(t=>{ t.onunmute=()=>playRemote(); t.onended=()=>callUI() });
+  playRemote(); callUI();
+}
 function hookCall(call){
-  call.on('stream',s=>{ remoteStream=s; const v=$('vRemote'); v.srcObject=s; v.play().catch(()=>{}); callUI() });
-  call.on('close',()=>{ remoteStream=null; $('vRemote').srcObject=null; callUI() });
+  const prev=calls.get(call.peer); calls.set(call.peer,call);
+  call.on('stream',s=>{
+    if(calls.get(call.peer)!==call) return;
+    if(prev&&prev!==call){ try{prev.close()}catch(e){} }
+    attachRemote(s);
+  });
+  const end=()=>{ if(calls.get(call.peer)===call){ calls.delete(call.peer); remoteStream=null; $('vRemote').srcObject=null; $('aRemote').srcObject=null; callUI() } };
+  call.on('close',end); call.on('error',end);
+}
+function ringPartners(){
+  if(!peer||peer.destroyed||!localStream||!st) return;
+  st.players.forEach(p=>{ if(p.id!==myId&&p.pid&&p.on!==false){ try{ hookCall(peer.call(p.pid,localStream)) }catch(e){} } });
 }
 async function startCall(video){
   if(!peer||!st) return;
-  unlockAudio();
+  unlockAudio(); wantVideo=video;
   if(localStream) localStream.getTracks().forEach(t=>t.stop());
-  try{ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user'}:false}) }
+  localStream=null;
+  try{ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false}) }
   catch(e){
-    if(video){ try{ localStream=await navigator.mediaDevices.getUserMedia({audio:true}); $('vMsg').textContent='Camera blocked, using voice only.' }catch(e2){ localStream=null } }
-    if(!localStream){ $('vMsg').textContent='Microphone blocked. Allow it in your browser settings.'; return }
+    if(video){ try{ localStream=await navigator.mediaDevices.getUserMedia({audio:true}); $('vMsg').textContent='Camera blocked or busy, using voice only.' }catch(e2){ localStream=null } }
+    if(!localStream){ $('vMsg').textContent='Camera and microphone are blocked. Allow them in your browser settings, then try again.'; return }
   }
-  $('vLocal').srcObject=localStream.getVideoTracks().length?localStream:null;
-  st.players.forEach(p=>{ if(p.id!==myId&&p.pid){ try{ hookCall(peer.call(p.pid,localStream)) }catch(e){} } });
-  muted=false; camOff=false; callUI();
+  const lv=$('vLocal'); lv.srcObject=localStream.getVideoTracks().length?localStream:null; lv.play().catch(()=>{});
+  muted=false; camOff=false;
+  ringPartners(); callUI();
+  if(remoteStream) playRemote();
+}
+function camBroken(){ return !!localStream&&localStream.getTracks().some(t=>t.readyState==='ended') }
+function healCall(){
+  if(!localStream) { if(remoteStream) playRemote(); return }
+  if(camBroken()) startCall(wantVideo);
+  else if(!remoteStream||remoteStream.getTracks().every(t=>t.readyState==='ended')) setTimeout(ringPartners,1500);
+  else playRemote();
 }
 function stopCall(){
   if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null }
-  remoteStream=null; $('vRemote').srcObject=null; $('vLocal').srcObject=null; callUI();
+  calls.forEach(c=>{try{c.close()}catch(e){}}); calls.clear();
+  remoteStream=null; $('vRemote').srcObject=null; $('aRemote').srcObject=null; $('vLocal').srcObject=null; $('btnTap').classList.add('hide'); callUI();
 }
 function callUI(){
   const on=!!localStream, hasVid=on&&localStream.getVideoTracks().length>0;
@@ -549,6 +586,7 @@ $('btnLeave1').onclick=leave; $('btnLeave2').onclick=leave;
 $('btnVideo').onclick=()=>{ localStream?stopCall():startCall(true) };
 $('btnVoice').onclick=()=>startCall(false);
 $('btnMute').onclick=()=>{ if(!localStream)return; muted=!muted; localStream.getAudioTracks().forEach(t=>t.enabled=!muted); callUI() };
+$('btnTap').onclick=()=>{ unlockAudio(); playRemote() };
 $('btnCam').onclick=()=>{ if(!localStream)return; camOff=!camOff; localStream.getVideoTracks().forEach(t=>t.enabled=!camOff); callUI() };
 render(null);
 resume();
