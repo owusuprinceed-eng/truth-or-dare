@@ -50,7 +50,7 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 
 <header>
   <h1>Spin for Love</h1>
-  <p>Truth or dare for two hearts in different places. Spin the bottle, pick your fate, and play it out on camera.</p>
+  <p>Truth or dare for two hearts in different places. Take turns spinning, let the bottle decide, and race to 10 hearts.</p>
 </header>
 
 <main>
@@ -142,6 +142,8 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 .seat .h{width:46px;height:46px;transition:transform .3s}
 .seat.hit .h{transform:scale(1.35)}
 .seat.hit{color:var(--rose)}
+.turnbar{text-align:center;margin:0 0 4px;font-weight:800;color:#fff;background:var(--rose);border-radius:999px;padding:6px 14px;width:max-content;max-width:100%;margin-inline:auto}
+.turnbar:empty{display:none}
 .status{text-align:center;font-size:clamp(20px,5vw,26px);font-family:"Playfair Display",serif;font-style:italic;margin:6px 0 2px;min-height:1.3em}
 .choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .choices button{min-width:120px;font-size:18px}
@@ -158,6 +160,7 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 </style>
 
 <section id="game" class="card hide">
+  <p id="turnBar" class="turnbar"></p>
   <div class="table" id="table">
     <div class="ring"></div>
     <svg id="bottle" class="bottle" viewBox="0 0 60 176" aria-hidden="true">
@@ -177,7 +180,7 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
   <p id="last" class="last"></p>
   <div class="heat" id="heat"></div>
   <div id="tally" class="tally"></div>
-  <p class="note">Truth earns 1 heart, a dare earns 2. Skipping costs a broken heart. Anyone can spin; the one the bottle picks chooses truth or dare.</p>
+  <p class="note">You take turns: spin, and the bottle decides truth or dare. A truth earns 1 heart, a dare earns 2, skipping earns a broken heart. First to 10 hearts wins.</p>
   <div class="row"><button id="btnLeave2" class="alt">Leave</button></div>
 </section>
 
@@ -213,7 +216,8 @@ const sweet=()=>tone([523,659,784,1047],.13), sad=()=>tone([392,330],.22,'triang
 
 /* ---------- game engine (host or one phone) ---------- */
 let mode=null, myId=null, myName='', code='', st=null, spinT=null;
-const blank=players=>({phase:'lobby',players,level:2,angle:0,target:null,kind:null,text:'',seq:0,hearts:{},skips:{},used:{t:[],d:[]},last:''});
+const WIN=10, SLOTS=['truth','dare','truth','dare'];
+const blank=players=>({phase:'lobby',players,level:2,angle:0,target:null,turn:null,kind:null,text:'',seq:0,hearts:{},skips:{},used:{t:[],d:[]},last:'',winner:null,game:0});
 const isEngine=()=>mode==='host'||mode==='local';
 const pname=(s,id)=>(s.players.find(p=>p.id===id)||{}).name||'Someone';
 const partner=(s,id)=>{const o=s.players.filter(p=>p.id!==id);return o.length===1?o[0].name:'your love'};
@@ -227,32 +231,41 @@ function pick(kind){
   st.used[key].push([st.level,i]);
   return bank[i].replace(/\{p\}/g,partner(st,st.target));
 }
+function nextTurn(){
+  const i=st.players.findIndex(p=>p.id===st.turn);
+  st.turn=st.players[(i+1)%st.players.length].id;
+}
+function newGame(){
+  st.hearts={}; st.skips={}; st.winner=null; st.last=''; st.kind=null; st.text='';
+  st.game=(st.game||0)+1;
+  st.turn=st.players[(st.game-1)%st.players.length].id;
+  st.phase='spin'; st.seq++;
+}
 function act(id,a,v){
   if(!st) return;
-  const n=st.players.length;
+  const n=st.players.length, mine=mode==='local'||id===st.turn;
   if(a==='level'&&[1,2,3].includes(v)&&st.phase!=='spinning'){ st.level=v; commit(); return }
-  if(a==='start'&&st.phase==='lobby'&&n>=2){ st.phase='spin'; st.seq++; commit(); return }
-  if(a==='spin'&&st.phase==='spin'&&n>=2){
-    const idx=Math.floor(Math.random()*n), slot=360*idx/n, base=st.angle-(((st.angle%360)+360)%360);
-    st.angle=base+360*5+slot+(Math.random()*16-8);
-    st.target=st.players[idx].id; st.phase='spinning'; st.kind=null; st.text=''; st.seq++; commit();
-    clearTimeout(spinT); const s=st.seq; spinT=setTimeout(()=>{ if(st&&st.seq===s){ st.phase='choose'; st.seq++; commit() } },3400);
+  if(a==='start'&&st.phase==='lobby'&&n>=2){ newGame(); commit(); return }
+  if(a==='again'&&st.phase==='over'&&n>=2){ newGame(); commit(); return }
+  if(a==='spin'&&st.phase==='spin'&&n>=2&&mine){
+    const idx=Math.floor(Math.random()*SLOTS.length), base=st.angle-(((st.angle%360)+360)%360);
+    st.angle=base+360*5+90*idx+(Math.random()*20-10);
+    st.kind=SLOTS[idx]; st.slot=idx; st.target=st.turn; st.text=''; st.phase='spinning'; st.seq++; commit();
+    clearTimeout(spinT); const s=st.seq;
+    spinT=setTimeout(()=>{ if(st&&st.seq===s){ st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit() } },3400);
     return;
   }
-  const isT=mode==='local'||id===st.target;
-  if(['truth','dare','random'].includes(a)&&st.phase==='choose'&&isT){
-    st.kind=a==='random'?(Math.random()<.5?'truth':'dare'):a;
-    st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit(); return;
-  }
   if(a==='done'&&st.phase==='prompt'){
-    const pts=st.kind==='dare'?2:1; st.hearts[st.target]=(st.hearts[st.target]||0)+pts;
-    st.last=pname(st,st.target)+' did the '+st.kind+' and earned '+pts+' heart'+(pts>1?'s':'')+'.';
-    st.phase='spin'; st.seq++; commit(); return;
+    const pts=st.kind==='dare'?2:1, who=st.target;
+    st.hearts[who]=(st.hearts[who]||0)+pts;
+    st.last=pname(st,who)+' did the '+st.kind+' and earned '+pts+' heart'+(pts>1?'s':'')+'.';
+    if(st.hearts[who]>=WIN){ st.winner=who; st.phase='over' } else { nextTurn(); st.phase='spin' }
+    st.seq++; commit(); return;
   }
-  if(a==='skip'&&st.phase==='prompt'&&isT){
+  if(a==='skip'&&st.phase==='prompt'&&mine){
     st.skips[st.target]=(st.skips[st.target]||0)+1;
     st.last=pname(st,st.target)+' chickened out of a '+st.kind+'. One broken heart!';
-    st.phase='spin'; st.seq++; commit(); return;
+    nextTurn(); st.phase='spin'; st.seq++; commit(); return;
   }
 }
 function addPlayer(id,name){
@@ -263,7 +276,7 @@ function addPlayer(id,name){
 function dropPlayer(id){
   st.players=st.players.filter(p=>p.id!==id);
   if(st.players.length<2&&st.phase!=='lobby'){ st.phase='lobby'; st.seq++ }
-  else if(st.target===id&&st.phase!=='lobby'){ st.phase='spin'; st.seq++ }
+  else if(st.phase!=='lobby'&&!st.players.some(p=>p.id===st.turn)){ st.turn=st.players[0].id; if(st.phase!=='over') st.phase='spin'; st.seq++ }
 }
 function commit(){
   if(mode==='host') conns.forEach(c=>{try{if(c.open)c.send({type:'state',st})}catch(e){}});
@@ -327,7 +340,7 @@ function local(){
   unlockAudio();
   mode='local'; myId=null;
   st=blank([{id:'p1',name:$('lp1').value.trim().slice(0,20)||'Player 1'},{id:'p2',name:$('lp2').value.trim().slice(0,20)||'Player 2'}]);
-  st.phase='spin'; render(st);
+  newGame(); render(st);
 }
 function leave(){
   clearTimeout(spinT); stopCall();
@@ -392,43 +405,48 @@ function render(s){
     return;
   }
   show('game');
-  const n=s.players.length, T=$('table');
+  const T=$('table');
   T.querySelectorAll('.seat').forEach(e=>e.remove());
-  s.players.forEach((p,i)=>{
-    const a=(360*i/n-90)*Math.PI/180, d=el('div','seat'+((s.phase!=='spinning'&&s.phase!=='spin'&&p.id===s.target)?' hit':''));
-    d.style.left=(50+44*Math.cos(a))+'%'; d.style.top=(50+44*Math.sin(a))+'%';
-    d.append(heartSvg(i%2?'#ffd36b':'#ff4d79'), el('span',null,p.name+(meName(p.id)?' (you)':'')));
+  SLOTS.forEach((k,i)=>{
+    const ang=(90*i-90)*Math.PI/180, d=el('div','seat '+k+((s.phase==='prompt'&&s.slot===i)?' hit':''));
+    d.style.left=(50+44*Math.cos(ang))+'%'; d.style.top=(50+44*Math.sin(ang))+'%';
+    d.append(heartSvg(k==='truth'?'#ff4d79':'#ffd36b'), el('span',null,k==='truth'?'Truth':'Dare'));
     T.append(d);
   });
   $('bottle').style.transform='rotate('+s.angle+'deg)';
 
-  const tgt=pname(s,s.target), mine=mode==='local'||s.target===myId;
+  const turnName=pname(s,s.turn), mine=mode==='local'||s.turn===myId, you=mode!=='local'&&s.turn===myId;
   const C=$('choices'); C.replaceChildren();
   const btn=(t,cls,f)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; return b};
-  if(s.phase==='spin'){ $('status').textContent='Who will the bottle choose?'; C.append(btn('Spin the bottle','',()=>doAct('spin'))) }
-  else if(s.phase==='spinning'){ $('status').textContent='Spinning…' }
-  else if(s.phase==='choose'){
-    $('status').textContent=(mine&&mode!=='local'?'It\'s you':tgt)+'! Truth or dare?';
-    if(mine){ C.append(btn('Truth','',()=>doAct('truth')), btn('Dare','gold',()=>doAct('dare')), btn('Surprise me','alt',()=>doAct('random'))) }
-    else C.append(el('span','note',tgt+' is choosing…'));
-  } else if(s.phase==='prompt'){ $('status').textContent=(mine&&mode!=='local'?'Your':tgt+'\'s')+' '+s.kind }
+  $('turnBar').textContent=s.phase==='over'?'':(you?'Your turn':turnName+'\'s turn');
+  if(s.phase==='spin'){
+    $('status').textContent=you?'Spin the bottle!':(mode==='local'?turnName+', spin the bottle!':'Waiting for '+turnName+' to spin…');
+    if(mine) C.append(btn('Spin the bottle','',()=>doAct('spin')));
+  } else if(s.phase==='spinning'){ $('status').textContent='Truth or dare…?' }
+  else if(s.phase==='prompt'){ $('status').textContent=(you?'You got':turnName+' got')+' '+(s.kind==='truth'?'TRUTH':'DARE')+'!' }
+  else if(s.phase==='over'){
+    const w=pname(s,s.winner), youWon=mode!=='local'&&s.winner===myId;
+    $('status').textContent=(youWon?'You win':w+' wins')+' with '+(s.hearts[s.winner]||0)+' hearts! ♥';
+    C.append(btn('Play again','',()=>doAct('again')));
+  }
 
   const P=$('prompt');
   if(s.phase==='prompt'){
     P.classList.remove('hide');
     $('pTag').textContent=s.kind==='truth'?'Truth':'Dare'; $('pTag').className='tag'+(s.kind==='dare'?' dare':'');
     $('pText').textContent=s.text;
-    const B=$('pBtns'); B.replaceChildren(btn(mine&&mode!=='local'?'I did it ♥':'Done ♥','',()=>doAct('done')));
+    const B=$('pBtns'); B.replaceChildren(btn(you?'I did it ♥':'Done ♥','',()=>doAct('done')));
     if(mine) B.append(btn('Skip it','alt',()=>doAct('skip')));
   } else P.classList.add('hide');
-  $('last').textContent=s.phase==='spin'?s.last:'';
+  $('last').textContent=(s.phase==='spin'||s.phase==='over')?s.last:'';
 
   $('heat').replaceChildren(...LEVELS.map(([v,t,sub])=>{const b=el('button',s.level===v?'on':''); b.type='button'; b.append(t, el('small',null,sub)); b.onclick=()=>doAct('level',v); b.disabled=s.phase==='spinning'; return b}));
-  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,p.name+(meName(p.id)?' (you)':'')), el('span',null,'♥ '+(s.hearts[p.id]||0)), el('small',null,(s.skips[p.id]||0)+' broken heart'+((s.skips[p.id]||0)===1?'':'s'))); return d}));
+  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,p.name+(meName(p.id)?' (you)':'')), el('span',null,'♥ '+(s.hearts[p.id]||0)+' / '+WIN), el('small',null,(s.skips[p.id]||0)+' broken heart'+((s.skips[p.id]||0)===1?'':'s'))); return d}));
 
   if(s.seq!==lastSeq){
     if(s.phase==='spinning'&&lastPhase!=='spinning') spinSound();
-    if(s.phase==='choose'&&lastPhase==='spinning') sweet();
+    if(s.phase==='prompt'&&lastPhase==='spinning') sweet();
+    if(s.phase==='over'&&lastPhase!=='over') tone([523,659,784,1047,1319],.16);
     if(s.phase==='spin'&&lastPhase==='prompt') (/chickened/.test(s.last)?sad:sweet)();
     lastSeq=s.seq; lastPhase=s.phase;
   }
