@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Know Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b0123f,#3d0617);--card:light-dark(#fff,#55102a);--ink:light-dark(#3a0715,#ffe9ef);--soft:light-dark(#8a4a5c,#f0b8c8);--blush:light-dark(#ffe3ea,#6b1835);--rose:#ff4d79;--gold:#ffd36b;--line:light-dark(#f6cfd9,#7a2443)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:46px;border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;background:var(--rose);color:#fff}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.gold{background:var(--gold);color:#3a0715}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{width:100%;min-height:46px;border-radius:14px;border:2px solid var(--line);padding:10px 12px;background:light-dark(#fff,#3d0617);color:var(--ink)}
+label{font-weight:700;font-size:14px;color:var(--soft);display:block;margin:10px 0 4px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.floaters{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaters i{position:absolute;bottom:-40px;color:#ff86a5;opacity:.35;font-style:normal;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg)}}
+header{position:relative;z-index:1;color:#fff;text-align:center;padding:30px 16px 6px}
+header h1{font-size:clamp(40px,9vw,60px)}
+header p{margin:6px auto 0;max-width:540px;color:#ffd1dd}
+main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 56px}
+.card{background:var(--card);border-radius:24px;padding:22px;margin-top:16px;box-shadow:0 12px 34px rgb(0 0 0/.28)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.opt{border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column}
+.opt h3{font-size:24px}
+.opt p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.opt .sp{flex:1;min-height:12px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+.rejoin{background:var(--blush);border-radius:18px;padding:14px 16px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rejoin p{margin:0;flex:1 1 200px;font-weight:700}
+.err{color:var(--rose);font-weight:800;font-size:14px;margin-top:8px}
+.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+</style>
+
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+
+<header>
+  <h1>Know Us</h1>
+  <p>How well do you really know each other? Questions about you for her, about her for you. Type your answers in secret, then see if they match.</p>
+</header>
+
+<main>
+
+<section id="home" class="card">
+  <div id="rejoin" class="rejoin hide">
+    <p id="rejoinTxt"></p>
+    <button id="btnRejoin" type="button">Rejoin</button>
+  </div>
+  <div class="grid">
+    <div class="opt">
+      <h3>Start a date</h3>
+      <p>Get a code for your love.</p>
+      <label for="hostName">Your name</label>
+      <input id="hostName" maxlength="20" value="High Profile">
+      <div class="sp"></div>
+      <button id="btnHost">Create room</button>
+    </div>
+    <div class="opt">
+      <h3>Join your love</h3>
+      <p>Type the code you got.</p>
+      <label for="joinName">Your name</label>
+      <input id="joinName" maxlength="20" value="Baby Girl">
+      <label for="joinCode">Room code</label>
+      <input id="joinCode" maxlength="4" autocomplete="off" placeholder="e.g. K7QM" style="text-transform:uppercase;letter-spacing:.2em">
+      <div class="sp"></div>
+      <button id="btnJoin">Join room</button>
+    </div>
+    <div class="opt">
+      <h3>Same room</h3>
+      <p>Together tonight? One phone.</p>
+      <label for="lp1">Player 1</label>
+      <input id="lp1" maxlength="20" value="High Profile">
+      <label for="lp2">Player 2</label>
+      <input id="lp2" maxlength="20" value="Baby Girl">
+      <div class="sp"></div>
+      <button id="btnLocal">Play here</button>
+    </div>
+  </div>
+  <div id="homeErr" class="err"></div>
+  <p class="note">100 questions in five rounds: favourites, habits, childhood, love and dreams. Each game uses 25 new ones until you've answered them all.</p>
+</section>
+
+<style>
+.call{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
+.vids{position:relative;border-radius:18px;overflow:hidden;background:#1a0309;aspect-ratio:16/10;max-height:46vh}
+.vids video{width:100%;height:100%;object-fit:cover;display:block}
+.tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 6px 20px rgb(0 0 0/.4)}
+#vLocal{position:absolute;right:10px;bottom:10px;width:28%;height:auto;aspect-ratio:3/4;border-radius:12px;border:2px solid #fff;transform:scaleX(-1)}
+.vids .ph{position:absolute;inset:0;display:grid;place-items:center;color:#ffb3c6;font-weight:800;text-align:center;padding:16px}
+.cbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cbar p{margin:0;flex:1 1 160px;color:var(--soft);font-weight:700;font-size:14px}
+</style>
+<section id="call" class="card call hide">
+  <div id="vids" class="vids hide">
+    <video id="vRemote" autoplay playsinline muted></video>
+    <audio id="aRemote" autoplay playsinline></audio>
+    <button id="btnTap" type="button" class="tap hide">Tap to see &amp; hear your love ♥</button>
+    <div id="vPh" class="ph">Waiting for your love to turn on their camera…</div>
+    <video id="vLocal" autoplay playsinline muted></video>
+  </div>
+  <div class="cbar">
+    <button id="btnVideo" type="button">Start video call</button>
+    <button id="btnVoice" type="button" class="alt">Voice only</button>
+    <button id="btnMute" type="button" class="alt hide">Mute</button>
+    <button id="btnCam" type="button" class="alt hide">Camera off</button>
+    <p id="vMsg">See each other while you play.</p>
+  </div>
+</section>
+
+<style>
+.code{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(52px,15vw,88px);letter-spacing:.12em;text-align:center;color:var(--rose);line-height:1}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0;padding:0;list-style:none}
+.plist li{border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800}
+.plist li.me{border-color:var(--rose)}
+</style>
+
+<section id="lobby" class="card hide">
+  <p class="center" style="margin:0;color:var(--soft);font-weight:800">Room code</p>
+  <div id="lobCode" class="code"></div>
+  <p class="center note" style="margin-top:6px">Send your love the invite link (it joins this room by itself), or the code to type under "Join your love".</p>
+  <ul id="lobPlayers" class="plist"></ul>
+  <p id="lobMsg" class="center note"></p>
+  <p id="inviteTxt" class="center note" style="overflow-wrap:anywhere"></p>
+  <div class="row"><button id="btnStart">Start the game</button><button id="btnInvite" class="gold" type="button">Copy invite link</button><button id="btnLeave1" class="alt">Leave</button></div>
+</section>
+
+<style>
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:var(--rose);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--rose)}
+.about{display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-weight:800;color:var(--soft)}
+.about b{color:var(--rose)}
+.q{font-size:clamp(24px,6vw,32px);margin:4px 0 12px}
+.hint{color:var(--soft);font-weight:700;margin:0 0 6px}
+.arow{display:flex;gap:10px}
+.arow input{flex:1}
+.wait{font-weight:800;color:var(--soft);margin:10px 0}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0}
+.ans{background:var(--blush);border-radius:18px;padding:14px}
+.ans small{display:block;color:var(--soft);font-weight:800}
+.ans p{margin:4px 0 0;font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.match{font-weight:800;text-align:center;margin:6px 0}
+.judge{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.judge button{flex:1 1 140px}
+.last{text-align:center;color:var(--soft);font-weight:700;font-size:14px;margin:12px 0 0;min-height:1.2em}
+.meter{margin-top:18px}
+.meter .bar{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--rose);width:0;transition:width .6s}
+.meter p{margin:6px 0 0;font-weight:800;text-align:center}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
+.tl{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.tl b{display:block}
+.tl span{font-size:22px;font-weight:800;color:var(--rose)}
+.tl small{display:block;color:var(--soft);font-weight:700}
+.hist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.hist li{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.hist .hq{font-weight:800}
+.hist .ha{color:var(--soft);font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.hist .hs{float:right;font-weight:800;color:var(--rose)}
+.big{font-size:clamp(30px,8vw,44px);text-align:center;margin:6px 0}
+.net{text-align:center;margin:0 0 8px;font-weight:800;font-size:14px;color:#3a0715;background:var(--gold);border-radius:12px;padding:6px 12px}
+</style>
+
+<section id="game" class="card hide">
+  <p id="net" class="net hide"></p>
+  <div class="gtop"><span id="gRound" class="badge"></span><div id="gDots" class="dots"></div></div>
+  <div id="play">
+    <div id="about" class="about"></div>
+    <h2 id="gQ" class="q"></h2>
+    <div id="area"></div>
+    <p id="last" class="last"></p>
+  </div>
+  <div id="summary" class="hide">
+    <h2 id="sTitle" class="big"></h2>
+    <p id="sSub" class="center" style="color:var(--soft);font-weight:700;margin:0"></p>
+    <ul id="sHist" class="hist"></ul>
+    <div class="row"><button id="btnNext" type="button"></button></div>
+  </div>
+  <div class="meter"><div class="bar"><i id="meterFill"></i></div><p id="meterTxt"></p></div>
+  <div id="tally" class="tally"></div>
+  <p class="note">Each question is about one of you. Both type an answer in secret, then the person it's about decides: spot on earns the guesser 2 points, close earns 1. Five rounds of five, from favourites to dreams.</p>
+  <div class="row"><button id="btnLeave2" class="alt">Leave</button></div>
+</section>
+
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const CATS=[
+["Favourites",["What's your favourite food?","What's your favourite colour?","What's your favourite song right now?","What drink do you order most often?","What's your favourite movie of all time?","What's your favourite late-night snack?","Which season do you love most?","What's your favourite way to spend a Saturday?","What's your go-to comfort food when you're sad?","Which app do you open most on your phone?","What's your favourite dessert?","Which artist could you listen to all day?","What's your favourite smell?","Sunrise or sunset?","What's your favourite day of the week?","What's your favourite animal?","What's your favourite holiday or celebration?","Which TV show could you rewatch forever?","What's your favourite thing to wear at home?","What's your lucky number?"]],
+["Habits & quirks",["What's the first thing you do when you wake up?","How many alarms do you set in the morning?","What's your biggest pet peeve?","What do you do when you can't sleep?","Which side of the bed do you sleep on?","What word or phrase do you say way too often?","How many minutes do you take to get ready to go out?","What's one food you refuse to eat?","Are you usually early, on time or late?","What do you always forget?","What's the last thing you do before sleeping?","What are you like when you're hungry, in one word?","What's your secret talent?","What do you spend too much money on?","What's your guilty pleasure?","What makes you laugh the hardest?","What can't you leave the house without?","What do you do when you're nervous?","Call or text?","What's your most-used emoji?"]],
+["Childhood",["What did you want to be when you grew up?","What was your favourite cartoon as a kid?","What was your nickname as a child?","What was your favourite subject in school?","Which school subject did you hate most?","Who was your childhood best friend?","What childhood food do you still miss?","What was your first phone?","What's the naughtiest thing you did as a kid?","What scared you most as a child?","Who was your first celebrity crush?","What's the best gift you got as a kid?","Which song takes you straight back to childhood?","What's your happiest childhood memory, in a few words?","Which teacher do you still remember?","What game did you play most as a kid?","Where was your best trip as a child?","How did you first earn your own money?","What's your most embarrassing school moment, in a few words?","Which family member are you most like?"]],
+["Love & us",["Where did our first conversation happen?","What was the first thing you noticed about me?","What's my most attractive quality, in one word?","What's your love language?","What's the best date we've had (or planned)?","Which song should be \"our song\"?","Which pet name do you love being called most?","What's the sweetest thing I've done for you?","What's one little thing I do that annoys you?","Who said \"I love you\" first?","What word do I say to you most?","What would you cook for me on a special night?","What's the perfect gift I could give you?","Where should our next date be?","What would you change about our long distance?","Which movie couple are we most like?","What's my best feature, in one word?","How do you like to be comforted when you're upset?","What's one way I make you feel special?","Which country should we visit together first?"]],
+["Dreams & deep",["Where do you see yourself in five years?","What's one thing you want to achieve before 30?","What's your biggest fear?","What's your dream job?","How many children would you like, if any?","Where would you love to live one day?","What's one value you'll never compromise on?","What makes you feel most at peace?","What's something you're really proud of?","Who inspires you most?","What goal are you working on right now?","What's the first thing you'd do with a million dollars?","What's one thing you want to learn this year?","What does a perfect life look like, in a few words?","What do people misunderstand about you?","How have you changed in the last year, in a few words?","What's your biggest dream for us?","What do you pray or wish for most?","What's your dream wedding like, in a few words?","What do you need more of in your life?"]]
+];
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e}
+
+/* floating hearts */
+{const f=$('floaters'); for(let i=0;i<16;i++){const h=el('i',null,'♥'); h.style.left=(Math.random()*100)+'%'; h.style.fontSize=(14+Math.random()*26)+'px'; h.style.animationDuration=(9+Math.random()*12)+'s'; h.style.animationDelay=(-Math.random()*20)+'s'; f.append(h)}}
+
+/* sounds */
+let ac=null;
+function unlockAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(fs,dur,type){if(!ac)return;const out=ac.createGain();out.gain.value=.07;out.connect(ac.destination);fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),st=ac.currentTime+.03+i*dur;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(1,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+dur*1.8);o.connect(g);g.connect(out);o.start(st);o.stop(st+dur*1.9)})}
+function spinSound(){if(!ac)return;for(let i=0;i<18;i++){const t=i*i*0.011;setTimeout(()=>tone([900],.03,'triangle'),t*1000)}}
+const sweet=()=>tone([523,659,784,1047],.13), sad=()=>tone([392,330],.22,'triangle');
+
+/* ---------- game engine (host or one phone) ---------- */
+let mode=null, myId=null, myName='', code='', st=null, spinT=null;
+const PER=5, ROUNDS=CATS.length, TOTAL=PER*ROUNDS;
+const blank=players=>({phase:'lobby',players,game:0,qi:0,qs:[],ans:{},pts:{},hist:[],used:CATS.map(()=>[]),seq:0,last:''});
+const isEngine=()=>mode==='host'||mode==='local';
+const pname=(s,id)=>(s.players.find(p=>p.id===id)||{}).name||'Someone';
+const subjOf=s=>s.players.length?s.players[(s.qi+s.game)%s.players.length].id:null;
+const guessOf=s=>{const sub=subjOf(s);const o=s.players.find(p=>p.id!==sub);return o?o.id:null};
+const qText=s=>{const q=s.qs[s.qi];return q?CATS[q[0]][1][q[1]]:''};
+function drawQ(c,avoid){
+  let pool=CATS[c][1].map((_,i)=>i).filter(i=>!st.used[c].includes(i)&&!(avoid||[]).includes(i));
+  if(!pool.length){ st.used[c]=[]; pool=CATS[c][1].map((_,i)=>i).filter(i=>!(avoid||[]).includes(i)) }
+  const i=pool[Math.floor(Math.random()*pool.length)]; st.used[c].push(i); return i;
+}
+function newGame(){
+  st.game=(st.game||0)+1; st.qi=0; st.ans={}; st.hist=[]; st.last='';
+  st.pts={}; st.players.forEach(p=>st.pts[p.id]=0);
+  st.qs=[]; for(let c=0;c<ROUNDS;c++){ const taken=[]; for(let k=0;k<PER;k++){ const i=drawQ(c,taken); taken.push(i); st.qs.push([c,i]) } }
+  st.phase='answer'; st.seq++;
+}
+const norm=s=>String(s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const STOP=new Set('a an the and or of to in on my your i is it its at for with be am are was'.split(' '));
+function similar(x,y){
+  const a=norm(x),b=norm(y); if(!a||!b) return 0;
+  if(a===b) return 2;
+  const ac=a.replace(/ /g,''),bc=b.replace(/ /g,'');
+  if(lev(ac,bc)<=Math.max(1,Math.floor(Math.min(ac.length,bc.length)/5))) return 2;
+  if((' '+a+' ').includes(' '+b+' ')||(' '+b+' ').includes(' '+a+' ')) return 2;
+  const wa=a.split(' ').filter(w=>!STOP.has(w)), wb=new Set(b.split(' ').filter(w=>!STOP.has(w)));
+  const common=wa.filter(w=>wb.has(w)||[...wb].some(v=>w.length>3&&v.length>3&&lev(w,v)<=1)).length;
+  return common?1:0;
+}
+function act(id,a,v){
+  if(!st) return;
+  const n=st.players.length, sub=subjOf(st), gus=guessOf(st);
+  if(a==='start'&&st.phase==='lobby'&&n===2){ newGame(); commit(); return }
+  if(a==='again'&&st.phase==='over'&&n===2){ newGame(); commit(); return }
+  if(a==='next'&&st.phase==='round'){ st.phase='answer'; st.seq++; commit(); return }
+  if(a==='answer'&&st.phase==='answer'&&(id===sub||id===gus)&&typeof v==='string'&&v.trim()){
+    st.ans[id]=v.trim().slice(0,60);
+    if(st.ans[sub]!=null&&st.ans[gus]!=null){ st.phase='judge'; st.auto=similar(st.ans[sub],st.ans[gus]) }
+    st.seq++; commit(); return;
+  }
+  if(a==='skip'&&st.phase==='answer'&&!Object.keys(st.ans).length){
+    const c=st.qs[st.qi][0], taken=st.qs.filter(q=>q[0]===c).map(q=>q[1]);
+    st.qs[st.qi]=[c,drawQ(c,taken)]; st.seq++; commit(); return;
+  }
+  if(a==='judge'&&st.phase==='judge'&&id===sub&&[0,1,2].includes(v)){
+    st.pts[gus]=(st.pts[gus]||0)+v;
+    st.hist.push({q:qText(st),s:sub,a:st.ans[sub],g:st.ans[gus],v});
+    st.last=v===2?pname(st,gus)+' knew it! +2':v===1?pname(st,gus)+' was close. +1':pname(st,gus)+' missed this one.';
+    st.qi++; st.ans={}; st.auto=0;
+    st.phase=st.qi>=TOTAL?'over':(st.qi%PER===0?'round':'answer');
+    st.seq++; commit(); return;
+  }
+}
+function localActor(){
+  if(!st) return null;
+  if(st.phase==='answer') return st.ans[subjOf(st)]==null?subjOf(st):guessOf(st);
+  return subjOf(st);
+}
+function addPlayer(id,name,pid){
+  const p=st.players.find(p=>p.id===id);
+  if(p){ p.name=name; if(pid) p.pid=pid; p.on=true; return }
+  st.players.push({id,name,pid:pid||'',on:true});
+}
+function setOnline(id,on){ const p=st.players.find(p=>p.id===id); if(p&&p.on!==on){ p.on=on; return true } return false }
+function commit(){
+  if(mode==='host') conns.forEach(x=>{try{if(x.c.open)x.c.send({type:'state',st})}catch(e){}});
+  save(); render(st);
+}
+function doAct(a,v){
+  unlockAudio(); keepAwake();
+  if(mode==='guest'){ try{ if(hostConn&&hostConn.open) hostConn.send({type:'act',a,v}); else guestConnect() }catch(e){} }
+  else act(mode==='local'?localActor():myId,a,v);
+}
+
+/* ---------- remember the game, so leaving the browser doesn't end it ---------- */
+const KEY='knowus-session';
+const uid=(()=>{ let u=''; try{u=localStorage.getItem('knowus-uid')||''}catch(e){} if(!u){ u='u'+Math.random().toString(36).slice(2,10); try{localStorage.setItem('knowus-uid',u)}catch(e){} } return u })();
+function save(){ try{ if(mode){ const v=JSON.stringify({mode,code,myName,st:mode==='guest'?null:st,t:Date.now()}); localStorage.setItem(KEY,v); if(mode!=='local') localStorage.setItem(KEY+'-last',v) } }catch(e){} }
+function forget(){ try{localStorage.removeItem(KEY)}catch(e){} }
+let wake=null;
+async function keepAwake(){ try{ if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{wake=null}) } }catch(e){} }
+
+/* ---------- online (PeerJS) ---------- */
+let peer=null, conns=new Map(), hostConn=null, lastHeard=0, retryT=null, beatT=null;
+const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PFX='knowus-';
+function needPeer(){ if(window.Peer) return true; $('homeErr').textContent='The connection library did not load. Check your internet and reload.'; return false }
+function setNet(t){ $('net').textContent=t; $('net').classList.toggle('hide',!t) }
+function hookPeer(p){
+  p.on('call',call=>{ call.answer(localStream||undefined); hookCall(call) });
+  p.on('disconnected',()=>{ setTimeout(()=>{ try{ if(p===peer&&!p.destroyed&&p.disconnected) p.reconnect() }catch(e){} },500) });
+}
+
+/* host */
+function host(){
+  unlockAudio(); keepAwake(); if(!needPeer()) return;
+  myName=$('hostName').value.trim().slice(0,20)||'High Profile';
+  code=Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
+  myId=uid; mode='host'; st=blank([{id:uid,name:myName,pid:PFX+code.toLowerCase(),on:true}]);
+  $('homeErr').textContent='Opening a room…';
+  hostOpen(true);
+}
+function hostOpen(fresh){
+  clearTimeout(retryT);
+  try{ if(peer) peer.destroy() }catch(e){}
+  const p=peer=new Peer(PFX+code.toLowerCase());
+  p.on('open',()=>{ $('homeErr').textContent=''; setNet(''); save(); render(st) });
+  p.on('error',e=>{
+    if(p!==peer) return;
+    if(e.type==='unavailable-id'){
+      if(fresh&&!st.players.some(x=>x.id!==uid)){ code=Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join(''); st.players[0].pid=PFX+code.toLowerCase(); hostOpen(true) }
+      else { setNet('Reopening your room…'); retryT=setTimeout(()=>hostOpen(false),3000) }
+      return;
+    }
+    if(['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)){ setNet('Reconnecting…'); retryT=setTimeout(()=>hostOpen(false),3000) }
+  });
+  p.on('close',()=>{ if(p===peer&&mode==='host'){ retryT=setTimeout(()=>hostOpen(false),2000) } });
+  p.on('connection',c=>{
+    const entry=()=>conns.get(c.peer)||(conns.set(c.peer,{c,uid:null,seen:Date.now()}),conns.get(c.peer));
+    c.on('open',()=>{ entry(); try{c.send({type:'state',st})}catch(e){} });
+    c.on('data',d=>{
+      const x=entry(); if(!d||typeof d!=='object'||!st) return;
+      x.seen=Date.now();
+      if(d.type==='hello'&&typeof d.name==='string'&&d.name.trim()&&typeof d.uid==='string'){
+        x.uid=d.uid.slice(0,20);
+        conns.forEach((y,k)=>{ if(k!==c.peer&&y.uid===x.uid){ try{y.c.close()}catch(e){} conns.delete(k) } });
+        if(st.players.some(p=>p.id===x.uid)||(st.phase==='lobby'&&st.players.length<2)){ addPlayer(x.uid,d.name.trim().slice(0,20),c.peer); commit(); if(localStream&&!d.cam) setTimeout(()=>{ try{ hookCall(peer.call(c.peer,localStream)) }catch(e){} },800) }
+        else { try{c.send({type:'full'})}catch(e){} }
+      }
+      if(d.type==='act'&&typeof d.a==='string'&&x.uid) act(x.uid,d.a,d.v);
+    });
+    const gone=()=>{ const x=conns.get(c.peer); if(!x) return; conns.delete(c.peer); if(x.uid&&![...conns.values()].some(y=>y.uid===x.uid)&&setOnline(x.uid,false)) commit() };
+    c.on('close',gone); c.on('error',gone);
+  });
+  hookPeer(p);
+}
+
+/* guest */
+function join(){
+  unlockAudio(); keepAwake(); if(!needPeer()) return;
+  myName=$('joinName').value.trim().slice(0,20)||'Baby Girl';
+  code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==4){ $('homeErr').textContent='Enter the 4-character room code.'; return }
+  $('homeErr').textContent='Joining…';
+  myId=uid; mode='guest'; st=null; joinedOnce=false;
+  guestConnect();
+}
+let joinedOnce=false, tries=0;
+function guestConnect(){
+  if(mode!=='guest') return;
+  clearTimeout(retryT);
+  try{ if(hostConn) hostConn.close() }catch(e){} hostConn=null;
+  const go=()=>{
+    const c=hostConn=peer.connect(PFX+code.toLowerCase(),{reliable:true});
+    c.on('open',()=>{ if(c!==hostConn) return; tries=0; lastHeard=Date.now(); $('homeErr').textContent=''; setNet(''); c.send({type:'hello',name:myName,uid,cam:!!localStream}); save(); render(st); if(localStream) setTimeout(ringPartners,1200) });
+    c.on('data',d=>{ if(c!==hostConn||!d) return; lastHeard=Date.now();
+      if(d.type==='state'&&d.st&&typeof d.st==='object'){ st=d.st; joinedOnce=true; render(st) }
+      if(d.type==='full'){ leave(); $('homeErr').textContent='That game has already started with other players.' } });
+    c.on('close',()=>{ if(c===hostConn&&mode==='guest') retry() });
+    setTimeout(()=>{ if(c===hostConn&&!c.open&&mode==='guest') retry() },7000);
+  };
+  if(peer&&!peer.destroyed&&peer.open) go();
+  else{
+    try{ if(peer) peer.destroy() }catch(e){}
+    const p=peer=new Peer();
+    p.on('open',()=>{ if(p===peer) go() });
+    p.on('error',e=>{
+      if(p!==peer) return;
+      if(e.type==='peer-unavailable'&&!joinedOnce&&tries>3){ leave(); $('homeErr').textContent='No room with code '+code+'. Check the code.'; return }
+      retry();
+    });
+    hookPeer(p);
+  }
+}
+function retry(){
+  if(mode!=='guest') return;
+  tries++; setNet(joinedOnce?'Reconnecting to your love…':'Looking for the room…');
+  clearTimeout(retryT); retryT=setTimeout(()=>{ if(peer&&(peer.destroyed||peer.disconnected)){ try{peer.destroy()}catch(e){} peer=null } guestConnect() },Math.min(1000*tries,5000));
+}
+
+/* heartbeat: notice a dead connection quickly */
+beatT=setInterval(()=>{
+  if(mode==='guest'&&hostConn&&hostConn.open){ try{hostConn.send({type:'ping'})}catch(e){} if(Date.now()-lastHeard>9000) retry() }
+  if(mode==='host'){
+    conns.forEach((x,k)=>{ try{x.c.send({type:'ping'})}catch(e){} if(Date.now()-x.seen>15000){ try{x.c.close()}catch(e){} conns.delete(k); if(x.uid&&setOnline(x.uid,false)) commit() } });
+    if(peer&&!peer.destroyed&&peer.disconnected){ try{peer.reconnect()}catch(e){} }
+  }
+},3000);
+
+/* coming back to the page */
+function wakeUp(){
+  if(document.visibilityState!=='visible') return;
+  keepAwake();
+  if(mode==='host'){
+    if(!peer||peer.destroyed) hostOpen(false); else if(peer.disconnected){ try{peer.reconnect()}catch(e){ hostOpen(false) } }
+  }
+  if(mode==='guest'&&(!hostConn||!hostConn.open||Date.now()-lastHeard>6000)) guestConnect();
+  if(mode==='host') setTimeout(healCall,2500); else if(mode==='guest') setTimeout(healCall,4000);
+}
+document.addEventListener('visibilitychange',wakeUp);
+addEventListener('pageshow',wakeUp);
+addEventListener('online',wakeUp);
+
+function local(){
+  unlockAudio(); keepAwake();
+  mode='local'; myId=null;
+  st=blank([{id:'p1',name:$('lp1').value.trim().slice(0,20)||'Player 1'},{id:'p2',name:$('lp2').value.trim().slice(0,20)||'Player 2'}]);
+  newGame(); commit();
+}
+function leave(){
+  clearTimeout(spinT); clearTimeout(retryT); stopCall(); forget(); setNet('');
+  conns.forEach(x=>{try{x.c.close()}catch(e){}}); conns.clear();
+  try{if(hostConn)hostConn.close()}catch(e){} hostConn=null;
+  try{if(peer)peer.destroy()}catch(e){} peer=null;
+  mode=null; st=null; myId=null; lastSeq=-1; render(null);
+}
+function lastRoom(){ try{ const s=JSON.parse(localStorage.getItem(KEY+'-last')||'null'); if(s&&s.code&&Date.now()-(s.t||0)<48*3600e3) return s }catch(e){} return null }
+function rejoin(){
+  const s=lastRoom(); if(!s) return;
+  unlockAudio(); keepAwake();
+  s.t=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(s)) }catch(e){}
+  $('rejoin').classList.add('hide'); resume();
+}
+function offerRejoin(){
+  const s=lastRoom(), box=$('rejoin');
+  if(!s||mode){ box.classList.add('hide'); return }
+  $('rejoinTxt').textContent='Your last game: room '+s.code+(s.mode==='host'?', which you created,':'')+' as '+(s.myName||'you')+'.';
+  $('btnRejoin').textContent='Rejoin room '+s.code;
+  box.classList.remove('hide');
+}
+function inviteFromHash(){
+  const m=/^#([A-Za-z0-9]{4})$/.exec(location.hash||''); if(!m||mode) return;
+  const c=m[1].toUpperCase(), s=lastRoom();
+  if(s&&s.code===c){ rejoin(); return }
+  $('joinCode').value=c;
+  if(s&&s.myName) $('joinName').value=s.myName;
+  join();
+}
+function inviteLink(){ return location.origin+location.pathname+'#'+code }
+function resume(){
+  let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){}
+  if(!s||!s.mode||Date.now()-(s.t||0)>48*3600e3) return;
+  code=s.code||''; myName=s.name||s.myName||''; myId=s.mode==='local'?null:uid;
+  if(s.mode==='local'&&s.st){ mode='local'; st=s.st; render(st); return }
+  if(!window.Peer){ return }
+  if(s.mode==='host'&&s.st){ mode='host'; st=s.st; st.players.forEach(p=>{ if(p.id!==uid) p.on=false }); setNet('Reopening your room…'); render(st); hostOpen(false) }
+  if(s.mode==='guest'){ mode='guest'; st=null; joinedOnce=true; setNet('Reconnecting to your love…'); render(null); guestConnect() }
+}
+
+/* ---------- video / voice call ---------- */
+let localStream=null, muted=false, camOff=false, remoteStream=null, wantVideo=true;
+const calls=new Map();
+function playRemote(){
+  const v=$('vRemote'), a=$('aRemote'); let blocked=false;
+  const tryPlay=el=>el.play().catch(()=>{ blocked=true; $('btnTap').classList.remove('hide') });
+  Promise.all([tryPlay(v),tryPlay(a)]).then(()=>{ if(!blocked) $('btnTap').classList.add('hide') });
+}
+function attachRemote(s){
+  remoteStream=s;
+  const v=$('vRemote'), a=$('aRemote');
+  v.muted=true; v.srcObject=s; a.srcObject=s;
+  s.getTracks().forEach(t=>{ t.onunmute=()=>playRemote(); t.onended=()=>callUI() });
+  playRemote(); callUI();
+}
+function hookCall(call){
+  const prev=calls.get(call.peer); calls.set(call.peer,call);
+  call.on('stream',s=>{
+    if(calls.get(call.peer)!==call) return;
+    if(prev&&prev!==call){ try{prev.close()}catch(e){} }
+    attachRemote(s);
+  });
+  const end=()=>{ if(calls.get(call.peer)===call){ calls.delete(call.peer); remoteStream=null; $('vRemote').srcObject=null; $('aRemote').srcObject=null; callUI() } };
+  call.on('close',end); call.on('error',end);
+}
+function ringPartners(){
+  if(!peer||peer.destroyed||!localStream||!st) return;
+  st.players.forEach(p=>{ if(p.id!==myId&&p.pid&&p.on!==false){ try{ hookCall(peer.call(p.pid,localStream)) }catch(e){} } });
+}
+async function startCall(video){
+  if(!peer||!st) return;
+  unlockAudio(); wantVideo=video;
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  localStream=null;
+  try{ localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:video?{facingMode:'user',width:{ideal:640},height:{ideal:480}}:false}) }
+  catch(e){
+    if(video){ try{ localStream=await navigator.mediaDevices.getUserMedia({audio:true}); $('vMsg').textContent='Camera blocked or busy, using voice only.' }catch(e2){ localStream=null } }
+    if(!localStream){ $('vMsg').textContent='Camera and microphone are blocked. Allow them in your browser settings, then try again.'; return }
+  }
+  const lv=$('vLocal'); lv.srcObject=localStream.getVideoTracks().length?localStream:null; lv.play().catch(()=>{});
+  muted=false; camOff=false;
+  ringPartners(); callUI();
+  if(remoteStream) playRemote();
+}
+function camBroken(){ return !!localStream&&localStream.getTracks().some(t=>t.readyState==='ended') }
+function healCall(){
+  if(!localStream) { if(remoteStream) playRemote(); return }
+  if(camBroken()) startCall(wantVideo);
+  else if(!remoteStream||remoteStream.getTracks().every(t=>t.readyState==='ended')) setTimeout(ringPartners,1500);
+  else playRemote();
+}
+function stopCall(){
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null }
+  calls.forEach(c=>{try{c.close()}catch(e){}}); calls.clear();
+  remoteStream=null; $('vRemote').srcObject=null; $('aRemote').srcObject=null; $('vLocal').srcObject=null; $('btnTap').classList.add('hide'); callUI();
+}
+function callUI(){
+  const on=!!localStream, hasVid=on&&localStream.getVideoTracks().length>0;
+  const remoteVid=!!(remoteStream&&remoteStream.getVideoTracks().length);
+  $('vids').classList.toggle('hide',!(hasVid||remoteVid));
+  $('vPh').classList.toggle('hide',remoteVid);
+  $('vLocal').classList.toggle('hide',!hasVid);
+  $('btnVideo').textContent=on?'End call':'Start video call';
+  $('btnVoice').classList.toggle('hide',on);
+  $('btnMute').classList.toggle('hide',!on); $('btnMute').textContent=muted?'Unmute':'Mute';
+  $('btnCam').classList.toggle('hide',!hasVid); $('btnCam').textContent=camOff?'Camera on':'Camera off';
+  $('vMsg').textContent=on?(remoteStream?'You\'re connected ♥':'Calling… your love needs to tap a call button too.'):(remoteStream?'Your love is calling — tap to answer back.':'See each other while you play.');
+}
+
+/* ---------- rendering ---------- */
+let lastSeq=-1, lastPhase='', localPass=null;
+const show=id=>['home','lobby','game'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+const heartSvg=c=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 32 30');s.setAttribute('width','22');s.setAttribute('height','22');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M16 29S1 19.5 1 9.5C1 4.5 5 1 9.2 1c3 0 5.4 1.7 6.8 4 1.4-2.3 3.8-4 6.8-4C27 1 31 4.5 31 9.5 31 19.5 16 29 16 29z');p.setAttribute('fill',c);s.append(p);return s};
+const btn=(t,cls,f)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; return b};
+
+function answerBox(placeholder,label){
+  const f=el('form','arow'), i=el('input'); i.id='ansIn'; i.maxLength=60; i.autocomplete='off'; i.placeholder=placeholder;
+  const b=el('button',null,label); f.append(i,b);
+  f.onsubmit=e=>{ e.preventDefault(); const v=i.value.trim(); if(!v) return; doAct('answer',v) };
+  setTimeout(()=>{ try{i.focus()}catch(e){} },60);
+  return f;
+}
+function histItem(h,s){
+  const li=el('li'); li.append(el('span','hs',h.v===2?'Spot on ♥♥':h.v===1?'Close ♥':'Missed'), el('div','ha','About '+pname(s,h.s)), el('div','hq',h.q));
+  const gname=pname(s,s.players.find(p=>p.id!==h.s)?.id);
+  li.append(el('div','ha',pname(s,h.s)+': '+h.a+'  ·  '+gname+' guessed: '+h.g)); return li;
+}
+
+function render(s){
+  $('call').classList.toggle('hide',!(mode==='host'||mode==='guest'));
+  if(!mode){ show('home'); offerRejoin(); return }
+  if(mode==='guest'&&!s){ show('lobby'); $('lobCode').textContent=code; $('lobPlayers').replaceChildren(); $('lobMsg').textContent='Connecting to your love…'; $('btnStart').classList.add('hide'); return }
+  if(!s||!Array.isArray(s.players)) return;
+  const meName=id=>id===myId&&mode!=='local';
+  const tag=p=>p.name+(meName(p.id)?' (you)':'')+(p.on===false?' · away':'');
+  if(s.phase==='lobby'){
+    show('lobby'); $('lobCode').textContent=code;
+    $('lobPlayers').replaceChildren(...s.players.map(p=>el('li',meName(p.id)?'me':'',tag(p))));
+    $('btnStart').classList.remove('hide'); $('btnStart').disabled=s.players.length!==2;
+    $('lobMsg').textContent=s.players.length<2?'Waiting for your love to join…':'You\'re both here ♥ Start whenever you\'re ready.';
+    return;
+  }
+  show('game');
+  const sub=subjOf(s), gus=guessOf(s), subN=pname(s,sub), gusN=pname(s,gus);
+  const r=Math.min(Math.floor(s.qi/PER),ROUNDS-1), inR=s.qi-r*PER;
+  const doneRound=s.phase==='round'||s.phase==='over';
+  const showR=doneRound?Math.floor((s.qi-1)/PER):r;
+  $('gRound').textContent='Round '+(showR+1)+' of '+ROUNDS+' · '+CATS[showR][0];
+  $('gDots').replaceChildren(...Array.from({length:PER},(_,i)=>el('i',(doneRound||i<inR||(i===inR&&s.phase==='judge'))?'d':'')));
+
+  $('play').classList.toggle('hide',doneRound); $('summary').classList.toggle('hide',!doneRound);
+  const A=$('area'); 
+  if(!doneRound){
+    const q=qText(s), iAmSub=mode!=='local'&&myId===sub, iAmGus=mode!=='local'&&myId===gus;
+    $('about').replaceChildren(heartSvg('#ff4d79'), el('span',null,'About '), el('b',null,iAmSub?'you':subN));
+    $('gQ').textContent=q;
+    if(s.phase==='answer'){
+      const typed=s.ans||{};
+      if(mode==='local'){
+        const who=localActor(), isSub=who===sub;
+        if(localPass!==who+':'+s.seq&&typed[sub]!=null){
+          A.replaceChildren(el('p','wait','🔒 '+subN+' has answered. Pass the phone to '+gusN+'.'), btn('I\'m '+gusN+', show me','',()=>{ localPass=who+':'+s.seq; render(st) }));
+        } else {
+          A.replaceChildren(el('p','hint',isSub?subN+', answer honestly about yourself:':gusN+', what would '+subN+' say?'), answerBox(isSub?'Your answer':'Your guess',isSub?'Lock in':'Guess'));
+          if(isSub&&!Object.keys(typed).length) A.append(el('div','row',null)), A.lastChild.append(btn('Skip this question','alt',()=>doAct('skip')));
+        }
+      } else {
+        const mine=typed[myId]!=null, other=iAmSub?gus:sub, otherDone=typed[other]!=null;
+        if(!mine){
+          A.replaceChildren(el('p','hint',iAmSub?'Answer honestly about yourself:':'What would '+subN+' say?'), answerBox(iAmSub?'Your answer':'Your guess',iAmSub?'Lock in':'Guess'));
+          if(!Object.keys(typed).length){ const rw=el('div','row'); rw.append(btn('Skip this question','alt',()=>doAct('skip'))); A.append(rw) }
+        } else A.replaceChildren(el('p','wait','🔒 Locked in: "'+typed[myId]+'"'));
+        A.append(el('p','wait',otherDone?pname(s,other)+' has answered ✓':'Waiting for '+pname(s,other)+'…'));
+      }
+    } else if(s.phase==='judge'){
+      const rv=el('div','reveal');
+      const c1=el('div','ans'); c1.append(el('small',null,(mode!=='local'&&myId===sub?'You':subN)+' said'), el('p',null,s.ans[sub]||''));
+      const c2=el('div','ans'); c2.append(el('small',null,(mode!=='local'&&myId===gus?'You':gusN)+' guessed'), el('p',null,s.ans[gus]||''));
+      rv.append(c1,c2);
+      A.replaceChildren(rv, el('p','match',s.auto===2?'Looks like a match! ♥':s.auto===1?'Something in common…':'Hmm, different answers…'));
+      if(mode==='local'||myId===sub){
+        A.append(el('p','hint center',(mode==='local'?subN+', you':'You')+' decide: how close was the guess?'));
+        const j=el('div','judge'); j.append(btn('Spot on! +2','',()=>doAct('judge',2)), btn('Close +1','gold',()=>doAct('judge',1)), btn('Not quite','alt',()=>doAct('judge',0))); A.append(j);
+      } else A.append(el('p','wait center','Waiting for '+subN+' to decide…'));
+    }
+    $('last').textContent=s.phase==='answer'?s.last:'';
+  } else {
+    const roundHist=s.hist.slice(showR*PER,showR*PER+PER);
+    const pts=roundHist.reduce((t,h)=>t+h.v,0);
+    if(s.phase==='round'){
+      $('sTitle').textContent='Round '+(showR+1)+' done ♥';
+      $('sSub').textContent='You two scored '+pts+' of '+PER*2+' this round. Next up: '+CATS[showR+1][0]+'.';
+      $('btnNext').textContent='Start round '+(showR+2); $('btnNext').onclick=()=>doAct('next');
+      $('sHist').replaceChildren(...roundHist.map(h=>histItem(h,s)));
+    } else {
+      const ids=s.players.map(p=>p.id), a=s.pts[ids[0]]||0, b=s.pts[ids[1]]||0;
+      $('sTitle').textContent=a===b?'It\'s a tie! ♥':pname(s,a>b?ids[0]:ids[1])+' knows their love best!';
+      const tot=a+b, pct=Math.round(100*tot/(TOTAL*2));
+      $('sSub').textContent='Connection score: '+pct+'% ('+tot+' of '+TOTAL*2+'). Play again for 25 new questions.';
+      $('btnNext').textContent='Play again'; $('btnNext').onclick=()=>doAct('again');
+      $('sHist').replaceChildren(...s.hist.slice(-PER).map(h=>histItem(h,s)));
+    }
+  }
+  const tot=Object.values(s.pts||{}).reduce((x,y)=>x+y,0), max=Math.max(1,s.hist.length*2);
+  $('meterFill').style.width=Math.round(100*tot/max)+'%';
+  $('meterTxt').textContent=s.hist.length?'Connection: '+Math.round(100*tot/max)+'% so far':'Connection meter';
+  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,tag(p)), el('span',null,'♥ '+(s.pts[p.id]||0)), el('small',null,'points for knowing '+(s.players.find(x=>x.id!==p.id)||{name:'their love'}).name)); return d}));
+  if(s.seq!==lastSeq){
+    if(s.phase==='judge'&&lastPhase!=='judge') (s.auto===2?sweet:tone)([523,659],.12);
+    if(s.phase==='answer'&&lastPhase==='judge'&&/knew it/.test(s.last)) sweet();
+    if((s.phase==='round'||s.phase==='over')&&lastPhase!==s.phase) tone([523,659,784,1047,1319],.16);
+    lastSeq=s.seq; lastPhase=s.phase;
+  }
+}
+
+/* ---------- events ---------- */
+$('btnHost').onclick=host; $('btnJoin').onclick=join; $('btnLocal').onclick=local;
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+$('btnStart').onclick=()=>doAct('start');
+$('btnLeave1').onclick=leave;
+$('btnRejoin').onclick=rejoin;
+$('btnInvite').onclick=async()=>{ const u=inviteLink(); try{ await navigator.clipboard.writeText(u); $('btnInvite').textContent='Link copied ♥' }catch(e){ $('inviteTxt').textContent=u; $('btnInvite').textContent='Copy this link:' } setTimeout(()=>{ $('btnInvite').textContent='Copy invite link' },2500) }; $('btnLeave2').onclick=leave;
+$('btnVideo').onclick=()=>{ localStream?stopCall():startCall(true) };
+$('btnVoice').onclick=()=>startCall(false);
+$('btnMute').onclick=()=>{ if(!localStream)return; muted=!muted; localStream.getAudioTracks().forEach(t=>t.enabled=!muted); callUI() };
+$('btnTap').onclick=()=>{ unlockAudio(); playRemote() };
+$('btnCam').onclick=()=>{ if(!localStream)return; camOff=!camOff; localStream.getVideoTracks().forEach(t=>t.enabled=!camOff); callUI() };
+render(null);
+resume();
+if(!mode) inviteFromHash();
+addEventListener('hashchange',inviteFromHash);
+}
+</script>
+</body>
+</html>
