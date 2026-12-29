@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spin for Love</title>
+<title>Know Us</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -49,8 +49,8 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 <div class="floaters" id="floaters" aria-hidden="true"></div>
 
 <header>
-  <h1>Spin for Love</h1>
-  <p>Truth or dare for two hearts in different places. Take turns spinning, let the bottle decide, and race to 10 hearts.</p>
+  <h1>Know Us</h1>
+  <p>How well do you really know each other? Questions about you for her, about her for you. Type your answers in secret, then see if they match.</p>
 </header>
 
 <main>
@@ -87,7 +87,7 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
     </div>
   </div>
   <div id="homeErr" class="err"></div>
-  <p class="note">Truths and dares are made for long distance: things you can do on a video call or send by text. Choose Sweet, Flirty or Spicy. Spicy stays PG-13.</p>
+  <p class="note">100 questions in five rounds: favourites, habits, childhood, love and dreams. Each game uses 25 new ones until you've answered them all.</p>
 </section>
 
 <style>
@@ -122,10 +122,6 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 .plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0;padding:0;list-style:none}
 .plist li{border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800}
 .plist li.me{border-color:var(--rose)}
-.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.heat button{background:var(--blush);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:10px 6px;line-height:1.2}
-.heat button small{display:block;font-weight:700;color:var(--soft);font-size:12px}
-.heat button.on{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 22%,var(--card))}
 </style>
 
 <section id="lobby" class="card hide">
@@ -134,59 +130,66 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
   <p class="center note" style="margin-top:6px">Send this code to your love. They open this page, choose "Join your love" and type it.</p>
   <ul id="lobPlayers" class="plist"></ul>
   <p id="lobMsg" class="center note"></p>
-  <div class="row"><button id="btnStart">Start spinning</button><button id="btnLeave1" class="alt">Leave</button></div>
+  <div class="row"><button id="btnStart">Start the game</button><button id="btnLeave1" class="alt">Leave</button></div>
 </section>
 
 <style>
-.table{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:6px auto 22px}
-.ring{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,var(--blush) 0 58%,transparent 59%);border:3px dashed var(--line)}
-.bottle{position:absolute;left:50%;top:50%;width:21%;height:62%;margin:-31% 0 0 -10.5%;transition:transform 3.2s cubic-bezier(.15,.75,.2,1);transform-origin:50% 50%}
-.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:14px;text-align:center;max-width:42%}
-.seat .h{width:46px;height:46px;transition:transform .3s}
-.seat.hit .h{transform:scale(1.35)}
-.seat.hit{color:var(--rose)}
-.turnbar{text-align:center;margin:0 0 4px;font-weight:800;color:#fff;background:var(--rose);border-radius:999px;padding:6px 14px;width:max-content;max-width:100%;margin-inline:auto}
-.turnbar:empty{display:none}
-.net{text-align:center;margin:0 0 8px;font-weight:800;font-size:14px;color:#3a0715;background:var(--gold);border-radius:12px;padding:6px 12px}
-.tl .off{color:var(--soft);font-weight:700;font-size:12px}
-.status{text-align:center;font-size:clamp(20px,5vw,26px);font-family:"Playfair Display",serif;font-style:italic;margin:6px 0 2px;min-height:1.3em}
-.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.choices button{min-width:120px;font-size:18px}
-.prompt{background:var(--blush);border-radius:20px;padding:18px;margin-top:14px;text-align:center}
-.prompt .tag{display:inline-block;background:var(--rose);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
-.prompt .tag.dare{background:var(--gold);color:#3a0715}
-.prompt p{font-size:clamp(19px,4.6vw,24px);font-weight:800;margin:10px 0 0;line-height:1.35}
-.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:16px}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:var(--rose);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--rose)}
+.about{display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-weight:800;color:var(--soft)}
+.about b{color:var(--rose)}
+.q{font-size:clamp(24px,6vw,32px);margin:4px 0 12px}
+.hint{color:var(--soft);font-weight:700;margin:0 0 6px}
+.arow{display:flex;gap:10px}
+.arow input{flex:1}
+.wait{font-weight:800;color:var(--soft);margin:10px 0}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0}
+.ans{background:var(--blush);border-radius:18px;padding:14px}
+.ans small{display:block;color:var(--soft);font-weight:800}
+.ans p{margin:4px 0 0;font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.match{font-weight:800;text-align:center;margin:6px 0}
+.judge{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.judge button{flex:1 1 140px}
+.last{text-align:center;color:var(--soft);font-weight:700;font-size:14px;margin:12px 0 0;min-height:1.2em}
+.meter{margin-top:18px}
+.meter .bar{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--rose);width:0;transition:width .6s}
+.meter p{margin:6px 0 0;font-weight:800;text-align:center}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
 .tl{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
 .tl b{display:block}
 .tl span{font-size:22px;font-weight:800;color:var(--rose)}
 .tl small{display:block;color:var(--soft);font-weight:700}
-.last{text-align:center;color:var(--soft);font-weight:700;font-size:14px;margin:8px 0 0;min-height:1.2em}
+.hist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.hist li{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.hist .hq{font-weight:800}
+.hist .ha{color:var(--soft);font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.hist .hs{float:right;font-weight:800;color:var(--rose)}
+.big{font-size:clamp(30px,8vw,44px);text-align:center;margin:6px 0}
+.net{text-align:center;margin:0 0 8px;font-weight:800;font-size:14px;color:#3a0715;background:var(--gold);border-radius:12px;padding:6px 12px}
 </style>
 
 <section id="game" class="card hide">
   <p id="net" class="net hide"></p>
-  <p id="turnBar" class="turnbar"></p>
-  <div class="table" id="table">
-    <div class="ring"></div>
-    <svg id="bottle" class="bottle" viewBox="0 0 60 176" aria-hidden="true">
-      <rect x="23" y="0" width="14" height="10" rx="2" fill="#ffd36b"/>
-      <path d="M24 10h12v34c0 8 18 16 18 36v84c0 7-5 12-12 12H18c-7 0-12-5-12-12V80c0-20 18-28 18-36z" fill="#2e8b6a"/>
-      <path d="M16 86c0-10 6-18 10-22" stroke="#bff0dc" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
-      <path d="M30 112c-4-6-14-4-14 4 0 8 14 16 14 16s14-8 14-16c0-8-10-10-14-4z" fill="#ff4d79"/>
-    </svg>
+  <div class="gtop"><span id="gRound" class="badge"></span><div id="gDots" class="dots"></div></div>
+  <div id="play">
+    <div id="about" class="about"></div>
+    <h2 id="gQ" class="q"></h2>
+    <div id="area"></div>
+    <p id="last" class="last"></p>
   </div>
-  <div id="status" class="status"></div>
-  <div id="choices" class="choices"></div>
-  <div id="prompt" class="prompt hide">
-    <span id="pTag" class="tag"></span>
-    <p id="pText"></p>
-    <div id="pBtns" class="choices"></div>
+  <div id="summary" class="hide">
+    <h2 id="sTitle" class="big"></h2>
+    <p id="sSub" class="center" style="color:var(--soft);font-weight:700;margin:0"></p>
+    <ul id="sHist" class="hist"></ul>
+    <div class="row"><button id="btnNext" type="button"></button></div>
   </div>
-  <p id="last" class="last"></p>
-  <div class="heat" id="heat"></div>
+  <div class="meter"><div class="bar"><i id="meterFill"></i></div><p id="meterTxt"></p></div>
   <div id="tally" class="tally"></div>
-  <p class="note">You take turns: spin, and the bottle decides truth or dare. A truth earns 1 heart, a dare earns 2, skipping earns a broken heart. First to 10 hearts wins.</p>
+  <p class="note">Each question is about one of you. Both type an answer in secret, then the person it's about decides: spot on earns the guesser 2 points, close earns 1. Five rounds of five, from favourites to dreams.</p>
   <div class="row"><button id="btnLeave2" class="alt">Leave</button></div>
 </section>
 
@@ -195,18 +198,13 @@ main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:8px 16px 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-/* {p} is replaced by the other player's name */
-const TRUTH={
-1:["What was your very first impression of me?","When did you realise you liked me as more than a friend?","What little thing do I do that makes you smile every time?","What's your favourite memory of us so far?","Which song makes you think of me, and why?","If we could teleport anywhere together right now, where would we go?","What nickname would you secretly love me to call you?","What do you miss most about me when we're apart?","Which photo of me is your favourite, and why?","What habit of mine do you find adorable?","What's something you've always wanted to tell me but never have?","Describe our perfect lazy Sunday together.","What's one dream you want us to achieve together?","How would you describe me to someone who has never met me?","What's the first thing you'll do when we finally see each other again?","What's a small thing I did that meant a lot to you?","What's your favourite thing about my voice?","When do you feel most loved by me?","If our love story were a movie, what would it be called?","What did you think the first time you heard me laugh?","What's one thing about us that you're proud of?","What's the best gift I could ever give you?","What's something you want to learn about me that you don't know yet?","What do you do when you miss me at night?","Which day with me would you live again if you could?","What made you sure about us?","What's a tradition you'd love us to start?","What's the sweetest dream you've had about our future?","What's one thing I taught you without knowing it?","What three words describe us as a couple?"],
-2:["What's the most attractive thing about me that isn't how I look?","Which part of my face do you look at first on video calls?","Which outfit of mine do you like the most?","Have you re-read our old chats just to smile? Which one?","What's the most romantic thing you've imagined us doing?","What's the cheesiest pickup line you'd actually fall for from me?","Have you ever been jealous over me? Tell the story.","Which compliment from me do you still think about?","What do you think I look best wearing?","What do I do that makes you blush?","If you could kiss me anywhere in the world, where would it be?","Have you ever dreamt about me? What happened?","What would you do if I surprised you at your door tonight?","What's the longest you've stared at a picture of me?","What's my most underrated feature?","What's the most flirty text you almost sent me but didn't?","What would you wear on our next date to make my jaw drop?","What's one thing about me you find irresistible?","What's your favourite way I say your name?","What romantic thing do you want me to do more often?","Forehead kisses, cheek kisses or hand kisses? Why?","What's the most \"I'm falling for you\" moment you've had?","What was the moment you first wanted to kiss me?","Which of my smiles is your favourite: shy, cheeky or full laugh?","What's the most romantic voice note I could send you?","If I could hold your hand right now, where would we be walking?","What's one thing I do on calls that you secretly love?","What's a flirty secret you've kept from me?","Rate my flirting skills out of 10, honestly.","What would our first slow dance song be?"],
-3:["What's one thing I do on camera that you find really attractive?","Describe your perfect romantic night with me from start to finish (keep it PG-13).","What's the boldest thing you've wanted to say to me but held back?","Which of my photos have you saved and secretly look at?","What's the most attractive thing I've ever worn on camera?","If we were together right now, what's the first thing you'd do?","Which of my looks drives you the craziest?","What instantly puts you in a romantic mood?","What's the most daring thing you'd do to see me tonight?","Tell me something about me that gives you butterflies just thinking about it.","Which are you most impatient for when we meet: the hug, the first kiss or the goodbye kiss?","What's one move I could make that would make you weak in the knees?","What's the most attractive sound I make?","What would you want me to wear on our next video date?","If you could steal one piece of my clothing to keep, what would it be?","How long would our first kiss be when we meet again, in seconds?","Be honest: have you ever lost track of a call just looking at me?","What flirty text would you love me to send you randomly during the day?","What is it about the way I look at you that gets you?","Describe the hug you'll give me at the airport.","Where do you want our first kiss after being apart to happen?","What's one thing I said that made your heart race?","What was your secret crush moment on me before we were together?","What's the most romantic thing you've wanted to whisper in my ear?","What's one thing I could say right now that would make you melt?","Describe how you'd want me to greet you on our first day back together.","What's the most attractive thing I do without even trying?","Which feature of mine do you think about when you can't sleep?","If you had one minute alone with me right now, how would you spend it (PG-13)?","What's your favourite way for me to show you I want you close?"]
-};
-const DARE={
-1:["Send {p} a selfie right now, no filters.","Sing the chorus of a love song for {p}.","Look into the camera and tell {p} three things you love about them.","Send {p} a voice note saying goodnight in your sweetest voice.","Draw a heart on your hand and show it to {p}.","Do your best impression of {p}.","Show {p} something in your room that reminds you of them.","Say \"I love you\" in three different languages.","Set a photo of you two as your wallpaper for the rest of the day.","Hug your pillow for 10 seconds and pretend it's {p}.","Tell {p} a cute joke. If they don't smile, try again.","Make up a four-line poem about {p}.","Send {p} a song that reminds you of you two.","Show {p} your best \"missing you\" face.","Give {p} a new cute nickname and use it for the rest of the game.","Describe your future home together in 30 seconds.","Read out the first message you ever sent {p}.","Dance to 15 seconds of any song for {p}.","Plan your next date in under one minute.","Blow {p} a kiss through the camera.","Make a heart with your hands and hold it up for 10 seconds.","Text {p} a sweet message to read tomorrow morning.","Do 10 jumping jacks, saying \"I miss you\" on each one.","Show {p} your favourite photo of the two of you and say why.","Talk like a romantic movie narrator about how you met, for 30 seconds."],
-2:["Give {p} your best flirty wink.","Say {p}'s name in the most charming voice you can.","Use a cheesy pickup line on {p}, and mean it.","Compliment {p} until they blush.","Kiss the camera.","Send {p} your favourite photo of yourself.","Slow dance with your pillow like it's {p}.","Describe exactly how you'd greet {p} if they walked in right now.","Whisper something sweet into the microphone.","Rename {p} in your contacts to something flirty and show them.","Do a runway walk across your room for {p}.","Hold eye contact with {p} through the camera for 20 seconds without laughing.","Write \"{p}'s\" on your hand and show it.","Serenade {p} with a made-up song about how cute they are.","Send {p} a voice note of your laugh.","Describe the romantic dinner you'd order for the two of you.","Describe {p}'s smile without using the words \"nice\" or \"beautiful\".","Put on your nicest outfit for the next round.","Strike your best pose for the camera.","Act out how you'd propose to {p} (no pressure).","Text {p} three emojis that sum up how you feel about them right now.","Tell {p} the moment you knew they were trouble, in a good way.","Recreate your favourite photo of {p}, playing both parts.","Do your best smooth \"hey, beautiful\" for {p}.","Give {p} a 20-second compliment speech like you're giving an award."],
-3:["Give {p} your most charming look into the camera for 10 seconds.","Bite your lip and say {p}'s name slowly.","Whisper the most romantic thing you can think of in your deepest voice.","Show {p} the outfit you'd wear to impress them on your next date.","Do your most dramatic slow-motion hair flip.","Give the screen three kisses: forehead, cheek, then lips.","Describe how you'll kiss {p} when you meet, in exactly three words.","Send {p} a flirty selfie (keep it classy).","Pretend to fix {p}'s collar through the camera and tell them they look good.","Dance to a romantic song for 30 seconds, as smoothly as you can.","Write a flirty text and let {p} read it out loud.","Describe what you're wearing right now like a fashion-show host.","Say \"come here\" in your most irresistible voice.","Give a 20-second date-night welcome speech, as if {p} just walked in.","Describe what you'd do if {p} were sitting right next to you (PG-13).","Lip-sync a romantic song straight to {p}.","Spray your perfume or cologne and describe the scent like an advert.","Rate {p}'s look right now out of 10, with a flirty reason.","Press your palm to the camera so your hands \"touch\" and say something sweet.","Send {p} a voice note they can only play right before sleep.","Describe your dream evening when you're finally in the same city.","Walk toward the camera in slow motion like a movie scene.","Choose your \"first dance\" song and play 20 seconds of it.","Set a flirty dare for {p} to do in the next round.","Hold the camera close and tell {p} what you'd whisper if they were here."]
-};
-const LEVELS=[[1,'Sweet','cute & cosy'],[2,'Flirty','a little bold'],[3,'Spicy','PG-13 heat']];
+const CATS=[
+["Favourites",["What's your favourite food?","What's your favourite colour?","What's your favourite song right now?","What drink do you order most often?","What's your favourite movie of all time?","What's your favourite late-night snack?","Which season do you love most?","What's your favourite way to spend a Saturday?","What's your go-to comfort food when you're sad?","Which app do you open most on your phone?","What's your favourite dessert?","Which artist could you listen to all day?","What's your favourite smell?","Sunrise or sunset?","What's your favourite day of the week?","What's your favourite animal?","What's your favourite holiday or celebration?","Which TV show could you rewatch forever?","What's your favourite thing to wear at home?","What's your lucky number?"]],
+["Habits & quirks",["What's the first thing you do when you wake up?","How many alarms do you set in the morning?","What's your biggest pet peeve?","What do you do when you can't sleep?","Which side of the bed do you sleep on?","What word or phrase do you say way too often?","How many minutes do you take to get ready to go out?","What's one food you refuse to eat?","Are you usually early, on time or late?","What do you always forget?","What's the last thing you do before sleeping?","What are you like when you're hungry, in one word?","What's your secret talent?","What do you spend too much money on?","What's your guilty pleasure?","What makes you laugh the hardest?","What can't you leave the house without?","What do you do when you're nervous?","Call or text?","What's your most-used emoji?"]],
+["Childhood",["What did you want to be when you grew up?","What was your favourite cartoon as a kid?","What was your nickname as a child?","What was your favourite subject in school?","Which school subject did you hate most?","Who was your childhood best friend?","What childhood food do you still miss?","What was your first phone?","What's the naughtiest thing you did as a kid?","What scared you most as a child?","Who was your first celebrity crush?","What's the best gift you got as a kid?","Which song takes you straight back to childhood?","What's your happiest childhood memory, in a few words?","Which teacher do you still remember?","What game did you play most as a kid?","Where was your best trip as a child?","How did you first earn your own money?","What's your most embarrassing school moment, in a few words?","Which family member are you most like?"]],
+["Love & us",["Where did our first conversation happen?","What was the first thing you noticed about me?","What's my most attractive quality, in one word?","What's your love language?","What's the best date we've had (or planned)?","Which song should be \"our song\"?","Which pet name do you love being called most?","What's the sweetest thing I've done for you?","What's one little thing I do that annoys you?","Who said \"I love you\" first?","What word do I say to you most?","What would you cook for me on a special night?","What's the perfect gift I could give you?","Where should our next date be?","What would you change about our long distance?","Which movie couple are we most like?","What's my best feature, in one word?","How do you like to be comforted when you're upset?","What's one way I make you feel special?","Which country should we visit together first?"]],
+["Dreams & deep",["Where do you see yourself in five years?","What's one thing you want to achieve before 30?","What's your biggest fear?","What's your dream job?","How many children would you like, if any?","Where would you love to live one day?","What's one value you'll never compromise on?","What makes you feel most at peace?","What's something you're really proud of?","Who inspires you most?","What goal are you working on right now?","What's the first thing you'd do with a million dollars?","What's one thing you want to learn this year?","What does a perfect life look like, in a few words?","What do people misunderstand about you?","How have you changed in the last year, in a few words?","What's your biggest dream for us?","What do you pray or wish for most?","What's your dream wedding like, in a few words?","What do you need more of in your life?"]]
+];
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e}
 
@@ -222,57 +220,65 @@ const sweet=()=>tone([523,659,784,1047],.13), sad=()=>tone([392,330],.22,'triang
 
 /* ---------- game engine (host or one phone) ---------- */
 let mode=null, myId=null, myName='', code='', st=null, spinT=null;
-const WIN=10, SLOTS=['truth','dare','truth','dare'];
-const blank=players=>({phase:'lobby',players,level:2,angle:0,target:null,turn:null,kind:null,text:'',seq:0,hearts:{},skips:{},used:{t:[],d:[]},last:'',winner:null,game:0});
+const PER=5, ROUNDS=CATS.length, TOTAL=PER*ROUNDS;
+const blank=players=>({phase:'lobby',players,game:0,qi:0,qs:[],ans:{},pts:{},hist:[],used:CATS.map(()=>[]),seq:0,last:''});
 const isEngine=()=>mode==='host'||mode==='local';
 const pname=(s,id)=>(s.players.find(p=>p.id===id)||{}).name||'Someone';
-const partner=(s,id)=>{const o=s.players.filter(p=>p.id!==id);return o.length===1?o[0].name:'your love'};
-
-function pick(kind){
-  const bank=(kind==='truth'?TRUTH:DARE)[st.level], key=kind==='truth'?'t':'d';
-  let used=st.used[key].filter(x=>x[0]===st.level).map(x=>x[1]);
-  let pool=bank.map((_,i)=>i).filter(i=>!used.includes(i));
-  if(!pool.length){ st.used[key]=st.used[key].filter(x=>x[0]!==st.level); pool=bank.map((_,i)=>i) }
-  const i=pool[Math.floor(Math.random()*pool.length)];
-  st.used[key].push([st.level,i]);
-  return bank[i].replace(/\{p\}/g,partner(st,st.target));
-}
-function nextTurn(){
-  const i=st.players.findIndex(p=>p.id===st.turn);
-  st.turn=st.players[(i+1)%st.players.length].id;
+const subjOf=s=>s.players.length?s.players[(s.qi+s.game)%s.players.length].id:null;
+const guessOf=s=>{const sub=subjOf(s);const o=s.players.find(p=>p.id!==sub);return o?o.id:null};
+const qText=s=>{const q=s.qs[s.qi];return q?CATS[q[0]][1][q[1]]:''};
+function drawQ(c,avoid){
+  let pool=CATS[c][1].map((_,i)=>i).filter(i=>!st.used[c].includes(i)&&!(avoid||[]).includes(i));
+  if(!pool.length){ st.used[c]=[]; pool=CATS[c][1].map((_,i)=>i).filter(i=>!(avoid||[]).includes(i)) }
+  const i=pool[Math.floor(Math.random()*pool.length)]; st.used[c].push(i); return i;
 }
 function newGame(){
-  st.hearts={}; st.skips={}; st.winner=null; st.last=''; st.kind=null; st.text='';
-  st.game=(st.game||0)+1;
-  st.turn=st.players[(st.game-1)%st.players.length].id;
-  st.phase='spin'; st.seq++;
+  st.game=(st.game||0)+1; st.qi=0; st.ans={}; st.hist=[]; st.last='';
+  st.pts={}; st.players.forEach(p=>st.pts[p.id]=0);
+  st.qs=[]; for(let c=0;c<ROUNDS;c++){ const taken=[]; for(let k=0;k<PER;k++){ const i=drawQ(c,taken); taken.push(i); st.qs.push([c,i]) } }
+  st.phase='answer'; st.seq++;
+}
+const norm=s=>String(s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const STOP=new Set('a an the and or of to in on my your i is it its at for with be am are was'.split(' '));
+function similar(x,y){
+  const a=norm(x),b=norm(y); if(!a||!b) return 0;
+  if(a===b) return 2;
+  const ac=a.replace(/ /g,''),bc=b.replace(/ /g,'');
+  if(lev(ac,bc)<=Math.max(1,Math.floor(Math.min(ac.length,bc.length)/5))) return 2;
+  if((' '+a+' ').includes(' '+b+' ')||(' '+b+' ').includes(' '+a+' ')) return 2;
+  const wa=a.split(' ').filter(w=>!STOP.has(w)), wb=new Set(b.split(' ').filter(w=>!STOP.has(w)));
+  const common=wa.filter(w=>wb.has(w)||[...wb].some(v=>w.length>3&&v.length>3&&lev(w,v)<=1)).length;
+  return common?1:0;
 }
 function act(id,a,v){
   if(!st) return;
-  const n=st.players.length, mine=mode==='local'||id===st.turn;
-  if(a==='level'&&[1,2,3].includes(v)&&st.phase!=='spinning'){ st.level=v; commit(); return }
-  if(a==='start'&&st.phase==='lobby'&&n>=2){ newGame(); commit(); return }
-  if(a==='again'&&st.phase==='over'&&n>=2){ newGame(); commit(); return }
-  if(a==='spin'&&st.phase==='spin'&&n>=2&&mine){
-    const idx=Math.floor(Math.random()*SLOTS.length), base=st.angle-(((st.angle%360)+360)%360);
-    st.angle=base+360*5+90*idx+(Math.random()*20-10);
-    st.kind=SLOTS[idx]; st.slot=idx; st.target=st.turn; st.text=''; st.phase='spinning'; st.seq++; commit();
-    clearTimeout(spinT); const s=st.seq;
-    spinT=setTimeout(()=>{ if(st&&st.seq===s){ st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit() } },3400);
-    return;
-  }
-  if(a==='done'&&st.phase==='prompt'){
-    const pts=st.kind==='dare'?2:1, who=st.target;
-    st.hearts[who]=(st.hearts[who]||0)+pts;
-    st.last=pname(st,who)+' did the '+st.kind+' and earned '+pts+' heart'+(pts>1?'s':'')+'.';
-    if(st.hearts[who]>=WIN){ st.winner=who; st.phase='over' } else { nextTurn(); st.phase='spin' }
+  const n=st.players.length, sub=subjOf(st), gus=guessOf(st);
+  if(a==='start'&&st.phase==='lobby'&&n===2){ newGame(); commit(); return }
+  if(a==='again'&&st.phase==='over'&&n===2){ newGame(); commit(); return }
+  if(a==='next'&&st.phase==='round'){ st.phase='answer'; st.seq++; commit(); return }
+  if(a==='answer'&&st.phase==='answer'&&(id===sub||id===gus)&&typeof v==='string'&&v.trim()){
+    st.ans[id]=v.trim().slice(0,60);
+    if(st.ans[sub]!=null&&st.ans[gus]!=null){ st.phase='judge'; st.auto=similar(st.ans[sub],st.ans[gus]) }
     st.seq++; commit(); return;
   }
-  if(a==='skip'&&st.phase==='prompt'&&mine){
-    st.skips[st.target]=(st.skips[st.target]||0)+1;
-    st.last=pname(st,st.target)+' chickened out of a '+st.kind+'. One broken heart!';
-    nextTurn(); st.phase='spin'; st.seq++; commit(); return;
+  if(a==='skip'&&st.phase==='answer'&&!Object.keys(st.ans).length){
+    const c=st.qs[st.qi][0], taken=st.qs.filter(q=>q[0]===c).map(q=>q[1]);
+    st.qs[st.qi]=[c,drawQ(c,taken)]; st.seq++; commit(); return;
   }
+  if(a==='judge'&&st.phase==='judge'&&id===sub&&[0,1,2].includes(v)){
+    st.pts[gus]=(st.pts[gus]||0)+v;
+    st.hist.push({q:qText(st),s:sub,a:st.ans[sub],g:st.ans[gus],v});
+    st.last=v===2?pname(st,gus)+' knew it! +2':v===1?pname(st,gus)+' was close. +1':pname(st,gus)+' missed this one.';
+    st.qi++; st.ans={}; st.auto=0;
+    st.phase=st.qi>=TOTAL?'over':(st.qi%PER===0?'round':'answer');
+    st.seq++; commit(); return;
+  }
+}
+function localActor(){
+  if(!st) return null;
+  if(st.phase==='answer') return st.ans[subjOf(st)]==null?subjOf(st):guessOf(st);
+  return subjOf(st);
 }
 function addPlayer(id,name,pid){
   const p=st.players.find(p=>p.id===id);
@@ -287,12 +293,12 @@ function commit(){
 function doAct(a,v){
   unlockAudio(); keepAwake();
   if(mode==='guest'){ try{ if(hostConn&&hostConn.open) hostConn.send({type:'act',a,v}); else guestConnect() }catch(e){} }
-  else act(mode==='local'?(st&&st.target):myId,a,v);
+  else act(mode==='local'?localActor():myId,a,v);
 }
 
 /* ---------- remember the game, so leaving the browser doesn't end it ---------- */
-const KEY='spinforlove-session';
-const uid=(()=>{ let u=''; try{u=localStorage.getItem('spinforlove-uid')||''}catch(e){} if(!u){ u='u'+Math.random().toString(36).slice(2,10); try{localStorage.setItem('spinforlove-uid',u)}catch(e){} } return u })();
+const KEY='knowus-session';
+const uid=(()=>{ let u=''; try{u=localStorage.getItem('knowus-uid')||''}catch(e){} if(!u){ u='u'+Math.random().toString(36).slice(2,10); try{localStorage.setItem('knowus-uid',u)}catch(e){} } return u })();
 function save(){ try{ if(mode) localStorage.setItem(KEY,JSON.stringify({mode,code,myName,st:mode==='guest'?null:st,t:Date.now()})) }catch(e){} }
 function forget(){ try{localStorage.removeItem(KEY)}catch(e){} }
 let wake=null;
@@ -300,7 +306,7 @@ async function keepAwake(){ try{ if('wakeLock' in navigator&&!wake&&document.vis
 
 /* ---------- online (PeerJS) ---------- */
 let peer=null, conns=new Map(), hostConn=null, lastHeard=0, retryT=null, beatT=null;
-const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PFX='spinforlove-';
+const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789', PFX='knowus-';
 function needPeer(){ if(window.Peer) return true; $('homeErr').textContent='The connection library did not load. Check your internet and reload.'; return false }
 function setNet(t){ $('net').textContent=t; $('net').classList.toggle('hide',!t) }
 function hookPeer(p){
@@ -341,7 +347,7 @@ function hostOpen(fresh){
       if(d.type==='hello'&&typeof d.name==='string'&&d.name.trim()&&typeof d.uid==='string'){
         x.uid=d.uid.slice(0,20);
         conns.forEach((y,k)=>{ if(k!==c.peer&&y.uid===x.uid){ try{y.c.close()}catch(e){} conns.delete(k) } });
-        if(st.phase==='lobby'||st.players.some(p=>p.id===x.uid)){ addPlayer(x.uid,d.name.trim().slice(0,20),c.peer); commit(); if(localStream&&!d.cam) setTimeout(()=>{ try{ hookCall(peer.call(c.peer,localStream)) }catch(e){} },800) }
+        if(st.players.some(p=>p.id===x.uid)||(st.phase==='lobby'&&st.players.length<2)){ addPlayer(x.uid,d.name.trim().slice(0,20),c.peer); commit(); if(localStream&&!d.cam) setTimeout(()=>{ try{ hookCall(peer.call(c.peer,localStream)) }catch(e){} },800) }
         else { try{c.send({type:'full'})}catch(e){} }
       }
       if(d.type==='act'&&typeof d.a==='string'&&x.uid) act(x.uid,d.a,d.v);
@@ -410,7 +416,6 @@ function wakeUp(){
   keepAwake();
   if(mode==='host'){
     if(!peer||peer.destroyed) hostOpen(false); else if(peer.disconnected){ try{peer.reconnect()}catch(e){ hostOpen(false) } }
-    if(st&&st.phase==='spinning'){ clearTimeout(spinT); st.text=pick(st.kind); st.phase='prompt'; st.seq++; commit() }
   }
   if(mode==='guest'&&(!hostConn||!hostConn.open||Date.now()-lastHeard>6000)) guestConnect();
   if(mode==='host') setTimeout(healCall,2500); else if(mode==='guest') setTimeout(healCall,4000);
@@ -436,9 +441,9 @@ function resume(){
   let s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null') }catch(e){}
   if(!s||!s.mode||Date.now()-(s.t||0)>12*3600e3) return;
   code=s.code||''; myName=s.name||s.myName||''; myId=s.mode==='local'?null:uid;
-  if(s.mode==='local'&&s.st){ mode='local'; st=s.st; if(st.phase==='spinning'){ st.text=pick(st.kind); st.phase='prompt' } render(st); return }
+  if(s.mode==='local'&&s.st){ mode='local'; st=s.st; render(st); return }
   if(!window.Peer){ return }
-  if(s.mode==='host'&&s.st){ mode='host'; st=s.st; st.players.forEach(p=>{ if(p.id!==uid) p.on=false }); if(st.phase==='spinning'){ st.text=pick(st.kind); st.phase='prompt'; st.seq++ } setNet('Reopening your room…'); render(st); hostOpen(false) }
+  if(s.mode==='host'&&s.st){ mode='host'; st=s.st; st.players.forEach(p=>{ if(p.id!==uid) p.on=false }); setNet('Reopening your room…'); render(st); hostOpen(false) }
   if(s.mode==='guest'){ mode='guest'; st=null; joinedOnce=true; setNet('Reconnecting to your love…'); render(null); guestConnect() }
 }
 
@@ -512,9 +517,23 @@ function callUI(){
 }
 
 /* ---------- rendering ---------- */
-let lastSeq=-1, lastPhase='';
+let lastSeq=-1, lastPhase='', localPass=null;
 const show=id=>['home','lobby','game'].forEach(s=>$(s).classList.toggle('hide',s!==id));
-const heartSvg=c=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 32 30');s.setAttribute('class','h');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M16 29S1 19.5 1 9.5C1 4.5 5 1 9.2 1c3 0 5.4 1.7 6.8 4 1.4-2.3 3.8-4 6.8-4C27 1 31 4.5 31 9.5 31 19.5 16 29 16 29z');p.setAttribute('fill',c);s.append(p);return s};
+const heartSvg=c=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 32 30');s.setAttribute('width','22');s.setAttribute('height','22');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M16 29S1 19.5 1 9.5C1 4.5 5 1 9.2 1c3 0 5.4 1.7 6.8 4 1.4-2.3 3.8-4 6.8-4C27 1 31 4.5 31 9.5 31 19.5 16 29 16 29z');p.setAttribute('fill',c);s.append(p);return s};
+const btn=(t,cls,f)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; return b};
+
+function answerBox(placeholder,label){
+  const f=el('form','arow'), i=el('input'); i.id='ansIn'; i.maxLength=60; i.autocomplete='off'; i.placeholder=placeholder;
+  const b=el('button',null,label); f.append(i,b);
+  f.onsubmit=e=>{ e.preventDefault(); const v=i.value.trim(); if(!v) return; doAct('answer',v) };
+  setTimeout(()=>{ try{i.focus()}catch(e){} },60);
+  return f;
+}
+function histItem(h,s){
+  const li=el('li'); li.append(el('span','hs',h.v===2?'Spot on ♥♥':h.v===1?'Close ♥':'Missed'), el('div','ha','About '+pname(s,h.s)), el('div','hq',h.q));
+  const gname=pname(s,s.players.find(p=>p.id!==h.s)?.id);
+  li.append(el('div','ha',pname(s,h.s)+': '+h.a+'  ·  '+gname+' guessed: '+h.g)); return li;
+}
 
 function render(s){
   $('call').classList.toggle('hide',!(mode==='host'||mode==='guest'));
@@ -522,58 +541,83 @@ function render(s){
   if(mode==='guest'&&!s){ show('lobby'); $('lobCode').textContent=code; $('lobPlayers').replaceChildren(); $('lobMsg').textContent='Connecting to your love…'; $('btnStart').classList.add('hide'); return }
   if(!s||!Array.isArray(s.players)) return;
   const meName=id=>id===myId&&mode!=='local';
+  const tag=p=>p.name+(meName(p.id)?' (you)':'')+(p.on===false?' · away':'');
   if(s.phase==='lobby'){
     show('lobby'); $('lobCode').textContent=code;
-    $('lobPlayers').replaceChildren(...s.players.map(p=>el('li',meName(p.id)?'me':'',p.name+(meName(p.id)?' (you)':'')+(p.on===false?' · away':''))));
-    $('btnStart').classList.remove('hide'); $('btnStart').disabled=s.players.length<2;
+    $('lobPlayers').replaceChildren(...s.players.map(p=>el('li',meName(p.id)?'me':'',tag(p))));
+    $('btnStart').classList.remove('hide'); $('btnStart').disabled=s.players.length!==2;
     $('lobMsg').textContent=s.players.length<2?'Waiting for your love to join…':'You\'re both here ♥ Start whenever you\'re ready.';
     return;
   }
   show('game');
-  const T=$('table');
-  T.querySelectorAll('.seat').forEach(e=>e.remove());
-  SLOTS.forEach((k,i)=>{
-    const ang=(90*i-90)*Math.PI/180, d=el('div','seat '+k+((s.phase==='prompt'&&s.slot===i)?' hit':''));
-    d.style.left=(50+44*Math.cos(ang))+'%'; d.style.top=(50+44*Math.sin(ang))+'%';
-    d.append(heartSvg(k==='truth'?'#ff4d79':'#ffd36b'), el('span',null,k==='truth'?'Truth':'Dare'));
-    T.append(d);
-  });
-  $('bottle').style.transform='rotate('+s.angle+'deg)';
+  const sub=subjOf(s), gus=guessOf(s), subN=pname(s,sub), gusN=pname(s,gus);
+  const r=Math.min(Math.floor(s.qi/PER),ROUNDS-1), inR=s.qi-r*PER;
+  const doneRound=s.phase==='round'||s.phase==='over';
+  const showR=doneRound?Math.floor((s.qi-1)/PER):r;
+  $('gRound').textContent='Round '+(showR+1)+' of '+ROUNDS+' · '+CATS[showR][0];
+  $('gDots').replaceChildren(...Array.from({length:PER},(_,i)=>el('i',(doneRound||i<inR||(i===inR&&s.phase==='judge'))?'d':'')));
 
-  const turnName=pname(s,s.turn), mine=mode==='local'||s.turn===myId, you=mode!=='local'&&s.turn===myId;
-  const C=$('choices'); C.replaceChildren();
-  const btn=(t,cls,f)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; return b};
-  $('turnBar').textContent=s.phase==='over'?'':(you?'Your turn':turnName+'\'s turn');
-  if(s.phase==='spin'){
-    const away=(s.players.find(p=>p.id===s.turn)||{}).on===false;
-    $('status').textContent=you?'Spin the bottle!':(mode==='local'?turnName+', spin the bottle!':(away?turnName+' stepped away — the game will wait ♥':'Waiting for '+turnName+' to spin…'));
-    if(mine) C.append(btn('Spin the bottle','',()=>doAct('spin')));
-  } else if(s.phase==='spinning'){ $('status').textContent='Truth or dare…?' }
-  else if(s.phase==='prompt'){ $('status').textContent=(you?'You got':turnName+' got')+' '+(s.kind==='truth'?'TRUTH':'DARE')+'!' }
-  else if(s.phase==='over'){
-    const w=pname(s,s.winner), youWon=mode!=='local'&&s.winner===myId;
-    $('status').textContent=(youWon?'You win':w+' wins')+' with '+(s.hearts[s.winner]||0)+' hearts! ♥';
-    C.append(btn('Play again','',()=>doAct('again')));
+  $('play').classList.toggle('hide',doneRound); $('summary').classList.toggle('hide',!doneRound);
+  const A=$('area'); 
+  if(!doneRound){
+    const q=qText(s), iAmSub=mode!=='local'&&myId===sub, iAmGus=mode!=='local'&&myId===gus;
+    $('about').replaceChildren(heartSvg('#ff4d79'), el('span',null,'About '), el('b',null,iAmSub?'you':subN));
+    $('gQ').textContent=q;
+    if(s.phase==='answer'){
+      const typed=s.ans||{};
+      if(mode==='local'){
+        const who=localActor(), isSub=who===sub;
+        if(localPass!==who+':'+s.seq&&typed[sub]!=null){
+          A.replaceChildren(el('p','wait','🔒 '+subN+' has answered. Pass the phone to '+gusN+'.'), btn('I\'m '+gusN+', show me','',()=>{ localPass=who+':'+s.seq; render(st) }));
+        } else {
+          A.replaceChildren(el('p','hint',isSub?subN+', answer honestly about yourself:':gusN+', what would '+subN+' say?'), answerBox(isSub?'Your answer':'Your guess',isSub?'Lock in':'Guess'));
+          if(isSub&&!Object.keys(typed).length) A.append(el('div','row',null)), A.lastChild.append(btn('Skip this question','alt',()=>doAct('skip')));
+        }
+      } else {
+        const mine=typed[myId]!=null, other=iAmSub?gus:sub, otherDone=typed[other]!=null;
+        if(!mine){
+          A.replaceChildren(el('p','hint',iAmSub?'Answer honestly about yourself:':'What would '+subN+' say?'), answerBox(iAmSub?'Your answer':'Your guess',iAmSub?'Lock in':'Guess'));
+          if(!Object.keys(typed).length){ const rw=el('div','row'); rw.append(btn('Skip this question','alt',()=>doAct('skip'))); A.append(rw) }
+        } else A.replaceChildren(el('p','wait','🔒 Locked in: "'+typed[myId]+'"'));
+        A.append(el('p','wait',otherDone?pname(s,other)+' has answered ✓':'Waiting for '+pname(s,other)+'…'));
+      }
+    } else if(s.phase==='judge'){
+      const rv=el('div','reveal');
+      const c1=el('div','ans'); c1.append(el('small',null,(mode!=='local'&&myId===sub?'You':subN)+' said'), el('p',null,s.ans[sub]||''));
+      const c2=el('div','ans'); c2.append(el('small',null,(mode!=='local'&&myId===gus?'You':gusN)+' guessed'), el('p',null,s.ans[gus]||''));
+      rv.append(c1,c2);
+      A.replaceChildren(rv, el('p','match',s.auto===2?'Looks like a match! ♥':s.auto===1?'Something in common…':'Hmm, different answers…'));
+      if(mode==='local'||myId===sub){
+        A.append(el('p','hint center',(mode==='local'?subN+', you':'You')+' decide: how close was the guess?'));
+        const j=el('div','judge'); j.append(btn('Spot on! +2','',()=>doAct('judge',2)), btn('Close +1','gold',()=>doAct('judge',1)), btn('Not quite','alt',()=>doAct('judge',0))); A.append(j);
+      } else A.append(el('p','wait center','Waiting for '+subN+' to decide…'));
+    }
+    $('last').textContent=s.phase==='answer'?s.last:'';
+  } else {
+    const roundHist=s.hist.slice(showR*PER,showR*PER+PER);
+    const pts=roundHist.reduce((t,h)=>t+h.v,0);
+    if(s.phase==='round'){
+      $('sTitle').textContent='Round '+(showR+1)+' done ♥';
+      $('sSub').textContent='You two scored '+pts+' of '+PER*2+' this round. Next up: '+CATS[showR+1][0]+'.';
+      $('btnNext').textContent='Start round '+(showR+2); $('btnNext').onclick=()=>doAct('next');
+      $('sHist').replaceChildren(...roundHist.map(h=>histItem(h,s)));
+    } else {
+      const ids=s.players.map(p=>p.id), a=s.pts[ids[0]]||0, b=s.pts[ids[1]]||0;
+      $('sTitle').textContent=a===b?'It\'s a tie! ♥':pname(s,a>b?ids[0]:ids[1])+' knows their love best!';
+      const tot=a+b, pct=Math.round(100*tot/(TOTAL*2));
+      $('sSub').textContent='Connection score: '+pct+'% ('+tot+' of '+TOTAL*2+'). Play again for 25 new questions.';
+      $('btnNext').textContent='Play again'; $('btnNext').onclick=()=>doAct('again');
+      $('sHist').replaceChildren(...s.hist.slice(-PER).map(h=>histItem(h,s)));
+    }
   }
-
-  const P=$('prompt');
-  if(s.phase==='prompt'){
-    P.classList.remove('hide');
-    $('pTag').textContent=s.kind==='truth'?'Truth':'Dare'; $('pTag').className='tag'+(s.kind==='dare'?' dare':'');
-    $('pText').textContent=s.text;
-    const B=$('pBtns'); B.replaceChildren(btn(you?'I did it ♥':'Done ♥','',()=>doAct('done')));
-    if(mine) B.append(btn('Skip it','alt',()=>doAct('skip')));
-  } else P.classList.add('hide');
-  $('last').textContent=(s.phase==='spin'||s.phase==='over')?s.last:'';
-
-  $('heat').replaceChildren(...LEVELS.map(([v,t,sub])=>{const b=el('button',s.level===v?'on':''); b.type='button'; b.append(t, el('small',null,sub)); b.onclick=()=>doAct('level',v); b.disabled=s.phase==='spinning'; return b}));
-  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,p.name+(meName(p.id)?' (you)':'')+(p.on===false?' · away':'')), el('span',null,'♥ '+(s.hearts[p.id]||0)+' / '+WIN), el('small',null,(s.skips[p.id]||0)+' broken heart'+((s.skips[p.id]||0)===1?'':'s'))); return d}));
-
+  const tot=Object.values(s.pts||{}).reduce((x,y)=>x+y,0), max=Math.max(1,s.hist.length*2);
+  $('meterFill').style.width=Math.round(100*tot/max)+'%';
+  $('meterTxt').textContent=s.hist.length?'Connection: '+Math.round(100*tot/max)+'% so far':'Connection meter';
+  $('tally').replaceChildren(...s.players.map(p=>{const d=el('div','tl'); d.append(el('b',null,tag(p)), el('span',null,'♥ '+(s.pts[p.id]||0)), el('small',null,'points for knowing '+(s.players.find(x=>x.id!==p.id)||{name:'their love'}).name)); return d}));
   if(s.seq!==lastSeq){
-    if(s.phase==='spinning'&&lastPhase!=='spinning') spinSound();
-    if(s.phase==='prompt'&&lastPhase==='spinning') sweet();
-    if(s.phase==='over'&&lastPhase!=='over') tone([523,659,784,1047,1319],.16);
-    if(s.phase==='spin'&&lastPhase==='prompt') (/chickened/.test(s.last)?sad:sweet)();
+    if(s.phase==='judge'&&lastPhase!=='judge') (s.auto===2?sweet:tone)([523,659],.12);
+    if(s.phase==='answer'&&lastPhase==='judge'&&/knew it/.test(s.last)) sweet();
+    if((s.phase==='round'||s.phase==='over')&&lastPhase!==s.phase) tone([523,659,784,1047,1319],.16);
     lastSeq=s.seq; lastPhase=s.phase;
   }
 }
